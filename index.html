@@ -327,6 +327,21 @@ pre#diag{background:#121212;border:1px solid var(--line);border-radius:var(--r3)
 #msgBox .ma{display:flex;gap:8px;margin-top:12px}#msgBox .ma:empty{display:none}
 #sumCard{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:1004;width:min(480px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line2);border-radius:var(--r3);padding:12px 12px 12px 16px;box-shadow:var(--sh2)}
 #sumCard[hidden]{display:none}
+/* videos only: the cameras fill the screen; a small bar shows when the mouse moves */
+body.vidonly #top,body.vidonly #bottom{display:none}
+body.vidonly #app{grid-template-rows:minmax(0,1fr);width:100vw}
+body.vidonly #stage{background:#000}
+body.vidonly.idle,body.vidonly.idle *{cursor:none!important}
+body.vidonly.idle .tile .tb{opacity:0!important}
+#voHud,#vbar{display:none}
+body.vidonly #voHud.on{display:block;position:absolute;left:16px;bottom:16px;z-index:6;padding:6px 12px;border-radius:var(--r2);background:#000000b8;color:#fff;font:600 16px/1.3 var(--mono);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
+#voHud small{font:400 12px var(--mono);color:#bdbdbd;margin-right:8px}#voHud span{margin-left:16px}
+body.vidonly #vbar{display:flex;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:7;align-items:center;gap:12px;padding:6px 8px 6px 6px;background:#141414f0;border:1px solid var(--line2);border-radius:var(--r3);transition:opacity .2s}
+body.vidonly.idle #vbar{opacity:0;pointer-events:none}
+#vbTime{font:12px var(--mono);color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:120px}
+#vbProg{position:relative;width:280px;height:20px;cursor:pointer;touch-action:none}
+#vbProg::before{content:'';position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line2)}
+#vbProg i{position:absolute;left:0;top:9px;height:2px;width:100%;background:var(--acc);transform-origin:left;transform:scaleX(0)}
 #allHid{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);margin:0;color:var(--muted);font-size:var(--fs-body)}#allHid[hidden]{display:none}
 #sumCard .sh{display:flex;align-items:center;gap:8px}#sumCard .sh b{flex:1;font-size:var(--fs-section)}
 #sumCard ul{margin:8px 0 0;padding:0;list-style:none;line-height:1.6}
@@ -404,7 +419,8 @@ pre#diag{background:#121212;border:1px solid var(--line);border-radius:var(--r3)
       <button class="btn" id="bTiles" aria-haspopup="true" aria-expanded="false" title="Edit the layout: presets, which views show, undo and reset"><span class="lg">Edit layout</span><span class="sm">Layout</span></button>
       <button class="btn ib" id="bSet" title="Settings & diagnostics"></button>
       <button class="btn ib" id="bHelp" title="Keyboard shortcuts (?)"></button>
-      <button class="btn ib" id="bFs" title="Fullscreen (F)"></button>
+      <button class="btn ib" id="bFs" title="Full screen (F)"></button>
+      <button class="btn ib" id="bVo" aria-pressed="false" aria-label="Videos only, full screen" title="Videos only, full screen (Shift + F)"></button>
     </div>
   </header>
   <main id="stage">
@@ -412,6 +428,8 @@ pre#diag{background:#121212;border:1px solid var(--line);border-radius:var(--r3)
     <div id="side"><section id="incCard" aria-label="Strongest moment" hidden></section></div>
     <div id="splits"></div>
     <p id="allHid" hidden>All views are hidden. Open <b>Edit layout</b> to show them again.</p>
+    <div id="voHud" aria-hidden="true"></div>
+    <div id="vbar" role="toolbar" aria-label="Videos only"><button class="btn ib" id="vbPlay" aria-label="Play or pause (Space)" title="Play or pause (Space)"></button><span id="vbTime"></span><div id="vbProg" aria-hidden="true"><i></i></div><button class="btn" id="vbHud" aria-pressed="true" title="Show the time and speed on the video">Time and speed</button><button class="btn" id="vbExit" title="Back to the full app (Esc)">Exit</button></div>
     <div id="tips" role="dialog" aria-label="Quick tips"><h4>Quick tips</h4><ul>
       <li><b>Drag the timeline</b> to move through every camera at once. <b>Ctrl + wheel</b> zooms it.</li>
       <li><b>Space</b> plays and pauses; <b>← →</b> step one frame; <b>E</b> goes to the next event.</li>
@@ -599,7 +617,8 @@ pre#diag{background:#121212;border:1px solid var(--line);border-radius:var(--r3)
     <h3>View</h3>
     <kbd>1 – 9</kbd><span>Make that camera the main camera (press again, or 0, for all equal)</span>
     <kbd>Ctrl + Z</kbd><span>Undo the last layout change</span>
-    <kbd>F</kbd><span>Fullscreen</span>
+    <kbd>F</kbd><span>Full screen, with the full app</span>
+    <kbd>Shift + F</kbd><span>Videos only, full screen, with the time and speed (Esc: back to the full app)</span>
     <kbd>C</kbd><span>Follow the car on the map again</span>
     <kbd>Tab, then ← →</kbd><span>In the playback bar: move between its buttons (Home, End: first, last)</span>
     <kbd>?</kbd><span>This list</span>
@@ -670,6 +689,7 @@ const IC={
  gear:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54a7.4 7.4 0 0 0-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7 7 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>',
  help:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 16h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.5-2.1 1.2-2.8l1.2-1.3A2 2 0 1 0 10 8H8a4 4 0 1 1 7.1 2.3z"/></svg>',
  full:'<svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg>',
+ vids:'<svg viewBox="0 0 24 24"><path d="M3 5h8v6H3zm10 0h8v6h-8zM3 13h8v6H3zm10 0h8v6h-8z"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2h7.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>',
  plus:'<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>',
  minus:'<svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg>',
@@ -692,6 +712,7 @@ const IC={
    ===================================================================== */
 const DEF={ch:{},audioCh:null,vol:1,muted:false,rate:1,skipGaps:true,compress:true,cats:{normal:true,event:true,parking:true},
   units:'kmh',expOverlay:true,spdUnit:'auto',gpsRetime:true,gScale:'auto',gSmooth:'low',gFwd:'auto',gRight:'auto',mapSrc:'esri-hyb',mapTiles:true,mapZ:17,
+  voHud:true,
   lay:{mode:'right',focus:'A',last:'right',col:0.5,row:0.5,strip:0.26,sideW:380,mapH:0.5,order:[],hidden:[]},layBy:{}};
 function loadSettings(){const s=store.get('settings',{}),o=JSON.parse(JSON.stringify(DEF));
   for(const k in s){if(!(k in DEF))continue;if(k==='lay'||k==='cats')Object.assign(o[k],s[k]);else o[k]=s[k]}
@@ -710,7 +731,7 @@ const chLabel=k=>{const c=chCfg(k);if(c.label)return /^[A-D]$/.test(k)?`${c.labe
 /* =====================================================================
    Library model
    ===================================================================== */
-const VERSION='1.6.8';   // semantic version: major.minor.patch, bumped with every release
+const VERSION='1.6.9';   // semantic version: major.minor.patch, bumped with every release
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const HEVC_OK=(()=>{try{const v=document.createElement('video');return !!(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')||v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'))}catch(e){return false}})();
 const VIDEO_EXT=/\.(mp4|mov|m4v|mkv|webm|ts|avi|mts)$/i, SIDE_EXT=/\.(nmea|gps|gpx|3gf|txt|log)$/i;
@@ -1916,7 +1937,7 @@ function accAt(T){const A=L.A;if(!A)return null;const i=bsearch(A.t,T,A.n);if(i<
   const f=gap>0&&gap<3000?(T-A.t[i])/gap:0;const l=(a)=>a[i]+(a[j]-a[i])*f;return {lon:l(A.lon),lat:l(A.lat),ev:l(A.ev),vert:A.vert?l(A.vert):0}}
 let hudCache={};
 function setTxt(id,v){if(hudCache[id]!==v){hudCache[id]=v;const e=document.getElementById(id);if(e)e.innerHTML=v}}
-function updateHUD(){syncEvPos();
+function updateHUD(){syncEvPos();updateVo();
   const T=S.T;setTxt('hDate',fDate(T));setTxt('hTime',fTime(T));{const v=fDate(T)+' '+fTime(T);if(hudCache.tlv!==v){hudCache.tlv=v;$('#tl').setAttribute('aria-valuetext',v)}}
   const g=gpsAt(T);const mph=S.set.units==='mph';setTxt('hSpdU',g?(mph?'mph':'km/h')+' (GPS)':!L.teleDone?(mph?'mph':'km/h')+' (GPS)':L.G?'No GPS in this clip':'No GPS in these files');
   const ar=$('#hArrow');
@@ -1937,7 +1958,7 @@ function updateHUD(){syncEvPos();
   if($('#evPanel').classList.contains('show')){const ev=evList(),cur=ev.findIndex(x=>T>=x.jump&&T<=Math.max(x.e,x.t)+5000);if(cur!==S.evCur){S.evCur=cur;const f=document.activeElement&&document.activeElement.closest('#evRows')?document.activeElement.dataset.i:null;renderEvents();if(f!=null){const b=$(`#evRows [data-i="${f}"]`);if(b)b.focus({preventScroll:true})}const c=$('#evRows .cur');if(c)c.scrollIntoView({block:'nearest'})}}
 }
 function updateTileSub(k){const p=P.get(k);if(!p)return;const s=p.cur;$('.tsub',p.tile).textContent=''}   // the feed shows only the camera name; the file name is in the ⓘ panel
-function updatePlayBtn(){$('#bPlay').innerHTML=S.playing?IC.pause:IC.play}
+function updatePlayBtn(){const h=S.playing?IC.pause:IC.play;$('#bPlay').innerHTML=h;$('#vbPlay').innerHTML=h}
 
 /* =====================================================================
    Tiles & layouts
@@ -1982,10 +2003,10 @@ function layoutVideos(ids,W,H){
 const SPL=new Map();
 function applyLayout(){
   const st=$('#stage'),W=st.clientWidth,H=st.clientHeight,lay=S.set.lay,has=L.segs.length>0;
-  const hid=new Set(lay.hidden),showMap=has&&!hid.has('MAP')&&(!L.teleDone||!!L.G),showAcc=has&&!hid.has('ACC')&&(!L.teleDone||!!L.A),sideOn=(showMap||showAcc)&&W>=700;
+  const vo=document.body.classList.contains('vidonly'),hid=new Set(lay.hidden),showMap=!vo&&has&&!hid.has('MAP')&&(!L.teleDone||!!L.G),showAcc=!vo&&has&&!hid.has('ACC')&&(!L.teleDone||!!L.A),sideOn=(showMap||showAcc)&&W>=700;
   const SW=sideOn?Math.round(clamp(lay.sideW,200,Math.max(200,W*0.5))):0,GAP=sideOn?4:0,VW=Math.max(0,W-SW-GAP);
   $('#vids').style.width=VW+'px';const side=$('#side');side.style.width=SW+'px';side.style.display=sideOn?'':'none';
-  const ids=has?visVids():[];const {r,sp}=layoutVideos(ids,VW,H);const f=curFocus(ids);$('#allHid').hidden=!(has&&!ids.length&&!showMap&&!showAcc);
+  const ids=has?visVids():[];const {r,sp}=layoutVideos(ids,VW,H);const f=curFocus(ids);{const ah=$('#allHid');ah.hidden=!(has&&!ids.length&&!showMap&&!showAcc);if(!ah.hidden){const m=vo?'All cameras are hidden. Press <b>Esc</b>, then open <b>Edit layout</b> to show them again.':'All views are hidden. Open <b>Edit layout</b> to show them again.';if(ah.innerHTML!==m)ah.innerHTML=m}}
   for(const [id,t] of tileEls){if(!isVid(id))continue;const q=r[id],p=P.get(id);
     if(!q){t.style.display='none';if(p)p.needed=false;continue}
     t.style.display='';t.style.left=q.x+'px';t.style.top=q.y+'px';t.style.width=q.w+'px';t.style.height=q.h+'px';
@@ -2433,6 +2454,7 @@ async function hpPump(){if(HP.busy||!HP.want)return;HP.busy=true;const w=HP.want
   HP.busy=false;if(HP.want)hpPump()}
 function niceStep(ms){const st=[1e3,2e3,5e3,1e4,15e3,3e4,6e4,12e4,3e5,6e5,9e5,18e5,36e5,72e5,108e5,216e5,432e5,864e5,1728e5,6048e5];for(const s of st)if(s>=ms)return s;return st[st.length-1]}
 function drawTL(){
+  if(isVo())return;   // the timeline is hidden in videos only; it draws again when the full app shows
   TL.dirty=false;const c=TL.ctx,W=TL.w,H=TL.h;c.setTransform(TL.dpr,0,0,TL.dpr,0,0);c.clearRect(0,0,W,H);c.fillStyle='#141414';c.fillRect(0,0,W,H);
   if(!L.spans.length){c.fillStyle='#b4b4b4';c.font='12px "IBM Plex Sans",system-ui';c.textAlign='center';c.fillText('Timeline: open a folder to begin',W/2,H/2);return}
   const v0=TL.view.c0,v1=TL.view.c1,k=W/(v1-v0),X=cv=>(cv-v0)*k;
@@ -2481,7 +2503,7 @@ function drawTL(){
 }
 /* whole-drive overview (DaVinci Resolve's upper timeline): every drive, events, pins, gaps and the part the timeline shows */
 const OV={};
-function drawOv(full){const cv=$('#ovc');if(!cv)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);full=true}
+function drawOv(full){const cv=$('#ovc');if(!cv)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);full=true}
   const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);if(!L.spans.length||!L.cTot){c.fillStyle='#141414';c.fillRect(0,0,cv.width,cv.height);return}
   const X=cv0=>cv0/L.cTot*(W-2)+1;OV.X=X;OV.W=W;
   if(full||!OV.bg||OV.bg.width!==cv.width||OV.bg.height!==cv.height){const bg=OV.bg&&OV.bg.width===cv.width&&OV.bg.height===cv.height?OV.bg:document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;OV.bg=bg;drawOvBg(bg.getContext('2d'),X,W,H,dpr)}
@@ -2708,7 +2730,7 @@ const RATES=[0.25,0.5,1,1.5,2,4,8,16];
 function setRate(r){S.set.rate=r;$('#rateSel').value=String(r);save();if(S.playing){S.stalled=true;S.stallSince=performance.now()}}
 function bindControls(){
   $('#bOpen').innerHTML=IC.folder+'<span>Open folder</span>';$('#bOpen2').innerHTML=IC.folder+'<span>Open folder</span>';$('#bAdd').innerHTML='Open files';
-$('#bSet').innerHTML=IC.gear;$('#bHelp').innerHTML=IC.help;$('#bFs').innerHTML=IC.full;$('#bSetX').innerHTML=IC.x;
+$('#bSet').innerHTML=IC.gear;$('#bHelp').innerHTML=IC.help;$('#bFs').innerHTML=IC.full;$('#bVo').innerHTML=IC.vids;$('#bSetX').innerHTML=IC.x;
   $('#bPrevF').innerHTML=IC.prevF;$('#bNextF').innerHTML=IC.nextF;$('#bBack').innerHTML=IC.back10;$('#bFwd').innerHTML=IC.fwd10;$('#bFrB').innerHTML=IC.frB;$('#bFrF').innerHTML=IC.frF;
   $('#bPrevE').innerHTML=IC.triL+'<span>Event</span>';$('#bNextE').innerHTML='<span>Event</span>'+IC.triR;$('#bEvX').innerHTML=IC.x;
   $('#bPrevE').onclick=()=>evJump(-1);$('#bNextE').onclick=()=>evJump(1);$('#bEvents').onclick=()=>{$('#evPanel').classList.contains('show')?$('#evPanel').classList.remove('show'):openEvents()};$('#bShowInc').onclick=()=>{S.incHidden=false;$('#incCard')._k=null;$('#evPanel').classList.remove('show');renderInc()};$('#bEvX').onclick=()=>$('#evPanel').classList.remove('show');
@@ -2738,7 +2760,7 @@ $('#bSet').innerHTML=IC.gear;$('#bHelp').innerHTML=IC.help;$('#bFs').innerHTML=I
     for(let i=0;i<kids.length;i++){const e=kids[i];if(e.tagName==='H3'){if(head)head.hidden=!hn;head=e;hn=0;continue}if(e.tagName==='KBD'){const sp=kids[i+1],hit=!q||(e.textContent+' '+sp.textContent).toLowerCase().includes(q);e.hidden=sp.hidden=!hit;if(hit){n++;hn++}i++}}
     if(head)head.hidden=!hn;$('#keyNone').hidden=n>0};$('#bHelpX').onclick=()=>$('#helpModal').classList.remove('show');
   $('#helpModal').onclick=e=>{if(e.target.id==='helpModal')e.target.classList.remove('show')};
-  $('#bFs').onclick=toggleFs;
+  $('#bFs').onclick=toggleFs;bindVo();
   const st=$('#stage');st.addEventListener('pointerdown',stagePointerDown);st.addEventListener('wheel',stageWheel,{passive:false});
   st.addEventListener('click',e=>{const b=e.target.closest('.tb[data-act]');if(!b)return;e.stopPropagation();tileAction(b.closest('.tile').dataset.id,b.dataset.act)});
   st.addEventListener('dblclick',e=>{if(e.target.closest('.split')){splitReset(e);return}const t=e.target.closest('.tile.vid');if(!t||e.target.closest('.tbar'))return;toggleFocus(t.dataset.id)});
@@ -2746,7 +2768,44 @@ $('#bSet').innerHTML=IC.gear;$('#bHelp').innerHTML=IC.help;$('#bFs').innerHTML=I
   document.addEventListener('keydown',onKey);bindOv();bindToolbar();bindTips();bindDrawers();
   $('#toast').addEventListener('pointerenter',()=>toastHold(true));$('#toast').addEventListener('pointerleave',()=>toastHold(false));
 }
-function toggleFs(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>showMsg('Fullscreen is not allowed here',IN_FRAME?'DashLens is shown inside another page, and that page blocks fullscreen. Open DashLens in its own browser tab, then press F.':'The browser blocked fullscreen. Click on the page once, then press F again, or use the browser\'s own fullscreen command (F11).'))}
+/* ---- videos only, full screen (Shift + F) ---- */
+const isVo=()=>document.body.classList.contains('vidonly');
+function setVidOnly(on){
+  if(on===isVo())return;
+  if(on){for(const id of ['#setPanel','#evPanel','#tilesMenu'])$(id).classList.remove('show');$('#bTiles').setAttribute('aria-expanded','false');syncDrawer()}
+  document.body.classList.toggle('vidonly',on);$('#bVo').setAttribute('aria-pressed',String(on));
+  if(on){voWake();updateVo()}else{clearTimeout(S.voT);document.body.classList.remove('idle')}
+  applyLayout();TL.dirty=true}
+function toggleVo(){
+  if(isVo()){setVidOnly(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});return}
+  if(!L.segs.length){toast('Open your footage first.');return}
+  setVidOnly(true);
+  if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>toast(IN_FRAME?'Full screen is blocked in this page, so the videos fill the window. Press Esc to go back.':'The browser blocked full screen, so the videos fill the window. Press Esc to go back.'))}
+function voWake(){document.body.classList.remove('idle');clearTimeout(S.voT);
+  S.voT=setTimeout(()=>{if(!isVo())return;if($('#vbar').matches(':hover,:focus-within'))voWake();else document.body.classList.add('idle')},2500)}
+const voCache={};
+function updateVo(){if(!isVo())return;const T=S.T,h=$('#voHud'),on=!!S.set.voHud;
+  if(h.classList.contains('on')!==on)h.classList.toggle('on',on);
+  if(on){const g=gpsAt(T),mph=S.set.units==='mph';setTxt('voHud',`<small>${fDate(T)}</small>${fTime(T)}${g?`<span>${Math.round(g.spd/(mph?1.609344:1))} ${mph?'mph':'km/h'}</span>`:''}`)}
+  const si=inSpan(T);let f=0,txt='';
+  if(si>=0){const sp=L.spans[si];f=clamp((T-sp.s)/Math.max(1,sp.e-sp.s),0,1);txt=`${fDur(T-sp.s)} of ${fDur(sp.e-sp.s)}`}
+  setTxt('vbTime',txt);const v='scaleX('+f.toFixed(4)+')';if(voCache.v!==v){voCache.v=v;$('#vbProg i').style.transform=v}}
+function bindVo(){
+  $('#bVo').onclick=toggleVo;$('#vbExit').onclick=toggleVo;$('#vbPlay').onclick=togglePlay;
+  const hb=$('#vbHud');hb.setAttribute('aria-pressed',String(!!S.set.voHud));
+  hb.onclick=()=>{S.set.voHud=!S.set.voHud;save();hb.setAttribute('aria-pressed',String(S.set.voHud));updateVo()};
+  // the browser's own Esc ends full screen; the app then shows the full app again
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&isVo())setVidOnly(false)});
+  document.addEventListener('pointermove',()=>{if(isVo())voWake()},{passive:true});
+  document.addEventListener('keydown',e=>{if(isVo()&&e.key==='Tab')voWake()},true);
+  // drag on the progress line to move through this drive
+  const pr=$('#vbProg');let drag=false;
+  const go=e=>{const si=inSpan(S.T);const i=si>=0?si:spanIdx(S.T);const sp=L.spans[i];if(!sp)return;const r=pr.getBoundingClientRect();seekTo(sp.s+clamp((e.clientX-r.left)/r.width,0,1)*(sp.e-sp.s))};
+  pr.addEventListener('pointerdown',e=>{if(e.button)return;drag=true;pr.setPointerCapture(e.pointerId);go(e)});
+  pr.addEventListener('pointermove',e=>{if(drag)go(e)});
+  for(const ev of ['pointerup','pointercancel'])pr.addEventListener(ev,()=>{drag=false})}
+function toggleFs(){if(isVo()){setVidOnly(false);if(document.fullscreenElement)return}
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>showMsg('Fullscreen is not allowed here',IN_FRAME?'DashLens is shown inside another page, and that page blocks fullscreen. Open DashLens in its own browser tab, then press F.':'The browser blocked fullscreen. Click on the page once, then press F again, or use the browser\'s own fullscreen command (F11).'))}
 function onKey(e){
   const tg=e.target;if(e.key==='Escape'&&tg&&tg.id==='keyQ'&&tg.value){tg.value='';tg.dispatchEvent(new Event('input',{bubbles:true}));e.preventDefault();return}
   if(tg&&(tg.tagName==='INPUT'&&tg.type!=='range'&&tg.type!=='checkbox'||tg.tagName==='TEXTAREA')&&e.key!=='Escape')return;
@@ -2765,7 +2824,7 @@ function onKey(e){
   else if(k==='z'||k==='Z'){if(e.shiftKey)fitView(false);else h=false}else if(k==='='||k==='+')zoomView(0.625);else if(k==='-'||k==='_')zoomView(1.6);
   else if(k==='PageDown')fileJump(1);else if(k==='PageUp')fileJump(-1);
   else if(k==='Home'){const i=spanIdx(S.T);if(i>=0)seekTo(L.spans[i].s)}else if(k==='End'){const i=spanIdx(S.T);if(i>=0)seekTo(L.spans[i].e-2000)}
-  else if(k==='m'||k==='M')$('#bMute').click();else if(k==='f'||k==='F')toggleFs();
+  else if(k==='m'||k==='M')$('#bMute').click();else if(k==='f'||k==='F'){if(e.shiftKey)toggleVo();else toggleFs()}
   else if(k==='c'||k==='C')mapFollow();
   else if(k==='p'||k==='P')addPin();
   else if(k==='s'||k==='S')snapshot(mainCam());
@@ -2776,6 +2835,7 @@ function onKey(e){
     else if(!$('#msgBox').hidden)hideMsg();
     else if(!$('#sumCard').hidden)$('#bSumX').click();
     else if($('#tips').classList.contains('show'))$('#bTipsX').click();
+    else if(isVo())setVidOnly(false);
     else if(S.maxTile){S.maxTile=null;applyLayout()}
     else h=false}
   else if(/^[0-9]$/.test(k)){if(k==='0')setMode('grid');else{const id=visVids()[+k-1];if(id)toggleFocus(id)}}

@@ -28,6 +28,7 @@ It just sits there, quietly doing its fucking job. A concept apparently lost on 
 - **Up to 16× playback:** Because not every second of your commute deserves a documentary.
 - **Frame-by-frame navigation:** Examine the precise moment someone's last functioning brain cell resigned.
 - **Customizable camera layouts:** Resize, rearrange, zoom, mirror and flip things until your inner control freak achieves inner peace.
+- **Videos only:** Shift + F fills the screen with the cameras alone, with a small time and speed label. Move the mouse for play, pause and a progress line; press Esc to go back.
 - **Snapshots:** Preserve particularly distinguished moments of human incompetence.
 - **Jump to the events:** "Next event", "Previous event" and a list with the time, peak g and speed, so you don't scrub through 40 minutes of motorway to find the one second that matters.
 - **Save evidence:** One click saves an evidence folder: the moment from every camera as one video file (with the time, speed and G-force on it), a printable incident summary, exact copies of the original files, the GPS route, and SHA-256 checksums of everything. Your original files stay untouched.

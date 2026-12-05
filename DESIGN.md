@@ -105,6 +105,12 @@ The timeline is the centre of the product.
   tooltip names the key. Settings that look alike get names that say what each one changes ("Skip gaps" jumps over
   gaps while playing; "Draw gaps short on the timeline" only changes the drawing).
 - **Remember the layout** for each number of cameras, and say that it is remembered.
+- **Videos only** (Shift + F, or the button beside full screen): the cameras fill the screen in the current layout,
+  with no top bar, timeline, map or G-sensor panel. A label in the bottom-left corner shows the date, time and
+  speed (on by default; the "Time and speed" button turns it off, and the app remembers the choice). A small bar
+  (play/pause, the time in the drive, a progress line, Exit) shows when the mouse moves and hides with the pointer
+  after 2.5 s. All keys work. F goes back to the full app in full screen; Esc ends full screen and shows the full
+  app. When the browser does not allow full screen, the videos fill the window and a message says why.
 
 ## 6. Feedback and errors
 
