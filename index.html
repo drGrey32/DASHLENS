@@ -767,7 +767,7 @@ const chLabel=k=>{const c=chCfg(k);if(c.label)return /^[A-D]$/.test(k)?`${c.labe
 /* =====================================================================
    Library model
    ===================================================================== */
-const VERSION='1.9.2';   // semantic version: major.minor.patch, bumped with every release
+const VERSION='1.9.3';   // semantic version: major.minor.patch, bumped with every release
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const HEVC_OK=(()=>{try{const v=document.createElement('video');return !!(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')||v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'))}catch(e){return false}})();
 const VIDEO_EXT=/\.(mp4|mov|m4v|mkv|webm|ts|avi|mts|insv)$/i, SIDE_EXT=/\.(nmea|gps|gpx|3gf|txt|log)$/i;
@@ -1693,7 +1693,7 @@ class Sph{
     this.u={};for(const k of ['yaw','pitch','fov','asp','pano','kind','lens','sw'])this.u[k]=gl.getUniformLocation(pr,k)}
   upload(v,i=0){const gl=this.gl;try{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,this.tx[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);return true}catch(e){return false}}
   draw(view,kind,w,h){const gl=this.gl,cv=this.cv;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);const u=this.u,r=Math.PI/180;
-    gl.uniform1f(u.yaw,(view.yaw||0)*r);gl.uniform1f(u.pitch,(view.pitch||0)*r);gl.uniform1f(u.fov,(view.fov||90)*r);gl.uniform1f(u.asp,w/h);gl.uniform1f(u.pano,view.all?1:0);
+    gl.uniform1f(u.yaw,((view.yaw||0)+(view.front||0))*r);gl.uniform1f(u.pitch,(view.pitch||0)*r);gl.uniform1f(u.fov,(view.fov||90)*r);gl.uniform1f(u.asp,w/h);gl.uniform1f(u.pano,view.all?1:0);
     gl.uniform1f(u.kind,kind==='dual'?2:kind==='dfe'?1:0);gl.uniform1f(u.lens,(view.lens||200)*r);gl.uniform1f(u.sw,view.swap?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
 // what a clip is: 'equi' / 'dfe' (360, shown as 360 at once), 'maybe' (2:1 without marks: the 360 button is offered),
 // 'dual' (Insta360 with the two lenses in two video tracks: a browser plays only the first), or null
@@ -1706,10 +1706,10 @@ function sphOn(p){const k=sphKind(p.cur),c=chCfg(p.key);if(k==='dual'&&p.l2&&p.l
 function sphSync(p){if(!p)return;const k=sphKind(p.cur),on=sphOn(p),t=p.tile;t.classList.toggle('can360',!!k&&k!=='dual-x'&&!(k==='dual'&&p.l2&&p.l2.err));t.classList.toggle('is360',on);
   const b=$('.tb[data-act=s360]',t);if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
   const v=sphView(p.key),cur=v.all?'all':(Object.entries(SPH_YAW).find(([,y])=>Math.abs(((v.yaw-y)%360+540)%360-180)<1)||[])[0];
-  $$('.sphbar [data-v]',t).forEach(x=>x.classList.toggle('on',x.dataset.v==='swap'?!!v.swap:x.dataset.v===cur));t.classList.toggle('dfe',k==='dfe'||k==='dual');
+  $$('.sphbar [data-v]',t).forEach(x=>{if(x.dataset.v!=='setfront')x.classList.toggle('on',x.dataset.v==='swap'?!!v.swap:x.dataset.v===cur)});t.classList.toggle('dfe',k==='dfe'||k==='dual');
   if(on&&!p.sph){p.sph=new Sph($('.tin',t));if(p.sph.bad){p.sph.cv.remove();p.sph=null;t.classList.remove('is360');p.msg('This browser cannot show 360° video (WebGL is off).');return}sphBind(p)}
   if(p.sph)p.sph.cv.hidden=!on;p.sphKey=null}
-function sphPreset(id,k){const v=sphView(id);if(k==='swap')v.swap=!v.swap;else if(k==='all')v.all=true;else{v.all=false;v.yaw=SPH_YAW[k];v.pitch=0}save();const p=P.get(id);if(p){p.sphKey=null;sphSync(p)}}
+function sphPreset(id,k){const v=sphView(id);if(k==='setfront'){if(!v.all){v.front=(((v.front||0)+v.yaw)%360+540)%360-180;v.yaw=0;toast('This direction is now the front of the car')}}else if(k==='swap')v.swap=!v.swap;else if(k==='all')v.all=true;else{v.all=false;v.yaw=SPH_YAW[k];v.pitch=0}save();const p=P.get(id);if(p){p.sphKey=null;sphSync(p)}}
 function sphBind(p){const cv=p.sph.cv;
   cv.addEventListener('pointerdown',e=>{if(e.button)return;e.stopPropagation();const v=sphView(p.key),x0=e.clientX,y0=e.clientY,a=v.yaw,b=v.pitch,f=v.all?360:v.fov;cv.setPointerCapture(e.pointerId);
     const mv=ev=>{const w=cv.clientWidth||1;v.yaw=((a-(ev.clientX-x0)*f/w)%360+540)%360-180;if(!v.all)v.pitch=clamp(b+(ev.clientY-y0)*f/w,-85,85);p.sphKey=null};
@@ -1721,7 +1721,7 @@ function sphFrame(p){if(!p.sph||p.sph.cv.hidden)return;const v=p.shown;if(!v||v.
   const kind=sphKind(p.cur);let f2=null;
   if(kind==='dual'){const l=lens2For(p),mt=v.currentTime;l.pump(mt);f2=l.frameAt(mt);if(!f2)return;p.l2f=f2}
   const cv=p.sph.cv,dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr)),vw=sphView(p.key);
-  const fk=v.currentTime+'|'+v.src,key=fk+'|'+(f2?f2.timestamp:'')+'|'+vw.yaw+'|'+vw.pitch+'|'+vw.fov+'|'+!!vw.all+'|'+!!vw.swap+'|'+w+'x'+h;if(key===p.sphKey)return;
+  const fk=v.currentTime+'|'+v.src,key=fk+'|'+(f2?f2.timestamp:'')+'|'+vw.yaw+'|'+vw.pitch+'|'+vw.fov+'|'+!!vw.all+'|'+!!vw.swap+'|'+(vw.front||0)+'|'+w+'x'+h;if(key===p.sphKey)return;
   if(fk!==p.sphFk){if(!p.sph.upload(v))return;p.sphFk=fk}if(f2&&f2.timestamp!==p.sphF2){if(!p.sph.upload(f2,1))return;p.sphF2=f2.timestamp}
   p.sphKey=key;p.sph.draw(vw,kind==='dfe'||kind==='dual'?kind:'equi',w,h)}
 // a picture of what the camera shows: the 360 view as seen, or the video frame (mirror and flip applied)
@@ -2213,7 +2213,7 @@ function tileEl(id){let t=tileEls.get(id);if(t)return t;const v=isVid(id);
   else $('.tname',t).textContent='G-sensor';
   if(v){const zb=el('div','zbadge');zb.title='Click to reset zoom';t.appendChild(zb);const vi=el('div','vinfo');t.appendChild(vi);
     const sb=el('div','sphbar');sb.setAttribute('role','group');sb.setAttribute('aria-label','360° view direction');
-    sb.innerHTML=SPH_VIEWS.map(([k,n])=>`<button class="btn" data-v="${k}">${n}</button>`).join('')+'<button class="btn swp" data-v="swap" title="For a picture with two round lens images: use this if front and rear are the wrong way round">Swap lenses</button>';t.appendChild(sb);
+    sb.innerHTML=SPH_VIEWS.map(([k,n])=>`<button class="btn" data-v="${k}">${n}</button>`).join('')+'<button class="btn" data-v="setfront" title="Turn the view to the road ahead, then click: the presets then follow the car">Set as front</button><button class="btn swp" data-v="swap" title="For a picture with two round lens images: use this if front and rear are the wrong way round">Swap lenses</button>';t.appendChild(sb);
     sb.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;e.stopPropagation();sphPreset(id,b.dataset.v)});
     sb.addEventListener('dblclick',e=>e.stopPropagation())}
   (v?$('#vids'):$('#side')).appendChild(t);tileEls.set(id,t);return t}

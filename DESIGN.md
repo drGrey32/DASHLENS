@@ -217,7 +217,7 @@ The timeline is the centre of the product.
   (the whole sphere opened out flat) are in a bar at the bottom of the camera, shown on hover. The camera remembers its
   view. Clips with a 360 mark (Spherical Video V1 or V2) and one-track Insta360 .insv files open as 360 at once; a 2:1
   video without a mark gets the 360 button, but stays flat until the user turns it on. Two round lens pictures side by
-  side are joined with a standard lens model; "Swap lenses" fixes a file whose lenses are the other way round.
+  side are joined with a standard lens model; "Swap lenses" fixes a file whose lenses are the other way round. A 360 camera can be mounted facing any way: "Set as front" makes the direction seen the front of the car, and the presets turn with it.
   Snapshots, pins, the incident summary and the evidence video use the view as seen (16:9), not the flat picture.
   Insta360 files that keep each lens in its own video track (5.7K and higher on X4, X5, X4 Air, X6): the browser plays
   the first track (with the sound and the timing), and DashLens decodes the second track with WebCodecs, frame by frame
