@@ -523,7 +523,8 @@ body.vidonly.idle #vbar{opacity:0;pointer-events:none}
     <div class="srow"><div class="sl"><b>Map tiles</b><small>The map pictures come from Esri over the internet. Only the map area is requested, never your video. Turn this off to load nothing from the internet.</small></div><input type="checkbox" class="sw" id="sMapOn" aria-label="Map tiles"></div>
     <div class="srow col"><div class="sl"><b>Internet requests</b><small id="privNow"></small></div></div>
     <div class="srow col"><div class="sl"><b>Check it yourself</b><small>Press F12 (or ⌥⌘I on a Mac) and open the Network tab. Play and scrub your footage: no request carries your video, and map pictures appear only while the map is on. Or turn off Wi-Fi: everything except the map pictures keeps working.</small></div></div>
-    <div class="srow"><div class="sl"><b>Saved in this browser</b><small id="privStore">Your settings, and for each footage you opened: the last position, your pins and the clip range. Nothing of this leaves this computer.</small></div><button class="btn" id="bForget">Forget</button></div>
+    <div class="srow"><div class="sl"><b>Open the same footage faster</b><small>DashLens keeps what it read from each clip (the clip index, GPS and G-sensor readings) in this browser, so it does not read them again next time. Nothing of this leaves this computer.</small></div><input type="checkbox" class="sw" id="sCache" aria-label="Open the same footage faster"></div>
+    <div class="srow"><div class="sl"><b>Saved in this browser</b><small id="privStore">Your settings, and for each footage you opened: the last position, your pins, the clip range and, if it is on, what DashLens read from the clips. Nothing of this leaves this computer.</small></div><button class="btn" id="bForget">Forget</button></div>
   </section>
 
   <section class="sec">
@@ -681,6 +682,16 @@ function bsearch(a,x,n){let lo=0,hi=(n==null?a.length:n)-1,r=-1;while(lo<=hi){co
 function escHtml(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 let toastT;const TOAST_MS=6000;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),TOAST_MS)}
 function toastHold(on){const t=$('#toast');if(!t.classList.contains('show'))return;clearTimeout(toastT);if(!on)toastT=setTimeout(()=>t.classList.remove('show'),TOAST_MS)}
+/* The disk decides the best plan. Each clip is read alone, then six clips at the same time:
+   - six at a time is clearly faster: an SSD (many reads at once)                    -> 'par'
+   - one at a time is clearly faster: a hard disk (reads in other files need a seek) -> 'seek': one clip at a time,
+     its blocks in order, no quick pass, and the other cameras' clip indexes wait until the GPS is read
+   - about the same: an SD card in a card reader (one read at a time, no seek cost)  -> 'par' with the quick pass */
+let DISK={};
+async function diskTrial(items,fn){DISK.trial=true;try{await diskTrial_(items,fn)}finally{DISK.trial=DISK.mode==='seek'}}
+async function diskTrial_(items,fn){const tr=async(n,part)=>{const t0=performance.now(),r0=IO.n;await pool(part,n,fn);return [(IO.n-r0)/Math.max(1,performance.now()-t0),IO.n-r0]};
+  const [one,n1]=await tr(1,items.slice(0,8)),[six,n6]=await tr(6,items.slice(8,20));
+  if(n1<30||n6<30)return;DISK.mode=one>six*1.3?'seek':'par';DISK.par=DISK.mode==='seek'?1:6;DISK.rate=[+one.toFixed(2),+six.toFixed(2)]}
 async function pool(items,n,fn){let i=0;const w=[];for(let k=0;k<Math.min(n,items.length);k++)w.push((async()=>{while(i<items.length){const j=i++;try{await fn(items[j],j)}catch(e){console.warn(e)}}})());await Promise.all(w)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const median=a=>{if(!a.length)return NaN;const b=Float64Array.from(a).sort();return b[b.length>>1]};
@@ -729,7 +740,7 @@ const IC={
    ===================================================================== */
 const DEF={ch:{},audioCh:null,vol:1,muted:false,rate:1,skipGaps:true,compress:true,cats:{normal:true,event:true,parking:true},
   units:'kmh',expOverlay:true,spdUnit:'auto',gpsRetime:true,gScale:'auto',gSmooth:'low',gFwd:'auto',gRight:'auto',mapSrc:'esri-hyb',mapTiles:true,mapZ:17,
-  voHud:true,
+  voHud:true,readCache:true,
   lay:{mode:'right',focus:'A',last:'right',col:0.5,row:0.5,strip:0.26,sideW:380,mapH:0.5,order:[],hidden:[]},layBy:{}};
 function loadSettings(){const s=store.get('settings',{}),o=JSON.parse(JSON.stringify(DEF));
   for(const k in s){if(!(k in DEF))continue;if(k==='lay'||k==='cats')Object.assign(o[k],s[k]);else o[k]=s[k]}
@@ -748,7 +759,7 @@ const chLabel=k=>{const c=chCfg(k);if(c.label)return /^[A-D]$/.test(k)?`${c.labe
 /* =====================================================================
    Library model
    ===================================================================== */
-const VERSION='1.7.0';   // semantic version: major.minor.patch, bumped with every release
+const VERSION='1.8.0';   // semantic version: major.minor.patch, bumped with every release
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const HEVC_OK=(()=>{try{const v=document.createElement('video');return !!(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')||v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'))}catch(e){return false}})();
 const VIDEO_EXT=/\.(mp4|mov|m4v|mkv|webm|ts|avi|mts)$/i, SIDE_EXT=/\.(nmea|gps|gpx|3gf|txt|log)$/i;
@@ -831,19 +842,32 @@ function c2t(c,snap){const sp=L.spans;if(!sp.length)return 0;let i=bsearch(L.spa
 /* =====================================================================
    MP4 parsing (duration, keyframes, codec, embedded GPS index)
    ===================================================================== */
-async function rd(file,pos,len){return new Uint8Array(await file.slice(pos,pos+len).arrayBuffer())}
+const IO={n:0,bytes:0};   // file reads since the last load (Diagnostics)
+async function rd(file,pos,len){const b=new Uint8Array(await file.slice(pos,pos+len).arrayBuffer());IO.n++;IO.bytes+=b.length;return b}
 const u32=(b,o)=>(b[o]*16777216)+((b[o+1]<<16)|(b[o+2]<<8)|b[o+3]);
 const i32=(b,o)=>(b[o]<<24)|(b[o+1]<<16)|(b[o+2]<<8)|b[o+3];
 const u64=(b,o)=>u32(b,o)*4294967296+u32(b,o+4);
 const cc=(b,o)=>String.fromCharCode(b[o],b[o+1],b[o+2],b[o+3]);
 function* boxes(b,s,e){let p=s;while(p+8<=e){let size=u32(b,p),h=8;const type=cc(b,p+4);if(size===1){size=u64(b,p+8);h=16}else if(size===0)size=e-p;if(size<h||p+size>e)break;yield {type,s:p+h,e:p+size,p};p+=size}}
 const child=(b,bx,t)=>{for(const c of boxes(b,bx.s,bx.e))if(c.type===t)return c;return null};
+// Most dashcams write the 'moov' index as the last box. One read from the end of the file usually holds all of it,
+// so the box walk from the start (two or more reads) is needed only when that read misses. The read size follows
+// the largest index seen so far.
+const TAIL={size:262144,hit:0,miss:0,max:0};
+async function moovFromTail(file){
+  if(file.size<65536||(TAIL.miss>=3&&!TAIL.hit))return null;
+  const n=Math.min(file.size,TAIL.size),b=await rd(file,file.size-n,n);
+  for(let i=n-8;i>=0;i--){if(b[i+4]!==0x6d||b[i+5]!==0x6f||b[i+6]!==0x6f||b[i+7]!==0x76)continue;   // 'moov'
+    const sz=u32(b,i);if(sz===n-i){TAIL.hit++;TAIL.max=Math.max(TAIL.max,sz);TAIL.size=Math.min(4194304,Math.max(16384,Math.ceil(TAIL.max*1.25)+8192));return b.slice(i)}}
+  TAIL.size=Math.min(4194304,TAIL.size*2);
+  TAIL.miss++;return null}
 async function parseMp4(file){
   const out={dur:0,ctime:0,codec:'',w:0,h:0,fps:0,kf:null,hasAudio:false,gps:null,moov:false};
-  let pos=0,guard=0,moov=null;const tops=[];
+  let pos=0,guard=0,moov=await moovFromTail(file);const tops=moov?['(index read from the end of the file)']:[];
+  if(!moov){
   // read in large chunks: the first 64 KB usually holds every box header up to the video data, and a 512 KB read at the
   // end of the video data usually holds the whole 'moov' index, so most clips need just two reads
-  let buf=await rd(file,0,Math.min(65536,file.size)),bp=0;
+  let buf=await rd(file,0,Math.min(65536,file.size)),bp=0;   // (inside the fallback walk)
   const at=async(o,need)=>{if(o<bp||o+need>bp+buf.length){buf=await rd(file,o,Math.min(524288,file.size-o));bp=o}return buf.subarray(o-bp)};
   while(pos+8<=file.size&&guard++<5000){
     const h=await at(pos,16);if(h.length<8)break;let size=u32(h,0);const type=cc(h,4);
@@ -852,7 +876,7 @@ async function parseMp4(file){
     if(tops.length<40)tops.push(type.trim()+(size>1048576?'('+Math.round(size/1048576)+'MB)':''));
     if(type==='moov'){if(size<300*1048576)moov=(pos>=bp&&pos+size<=bp+buf.length)?buf.slice(pos-bp,pos-bp+size):await rd(file,pos,size);break}
     pos+=size;
-  }
+  }}
   out.top=tops;
   if(!moov)return out;out.moov=true;out.kids=[];
   for(const c of boxes(moov,8,moov.length)){
@@ -928,10 +952,29 @@ async function readTeslaSei(seg,job){const t=seg.meta.smp;if(!t)return null;
     out[j]={fam:'tesla',deg:true,valid:fix,lat:fix?r.lat:null,lon:fix?r.lon:null,spd:Number.isFinite(r.spd)?r.spd*3.6:null,spdKmh:true,trk:Number.isFinite(r.head)?r.head:null,
       acc:[r.ax,r.ay,r.az].every(Number.isFinite)&&(r.ax||r.ay||r.az)?[r.ax,r.ay,r.az]:null,car:r}});
   L.tele.fam.tesla=(L.tele.fam.tesla||0)+out.filter(Boolean).length;return out}
-async function metaOf(seg){if(!seg.meta){try{seg.meta=await parseMp4(seg.file)}catch(e){seg.meta={dur:0,err:String(e)}}
+function metaOf(seg){if(seg.meta)return Promise.resolve(seg.meta);if(!seg.metaP)seg.metaP=metaRead(seg);return seg.metaP}
+async function metaRead(seg){
+  if(seg.rc&&seg.rc.meta){seg.meta=seg.rc.meta;RC.hits++}
+  else{let m;try{m=await parseMp4(seg.file)}catch(e){m={dur:0,err:String(e)}}
+    const t=m.smp;if(t&&t.n&&TESLA_RE.test(seg.path||seg.name)){try{m.sei=!!(await seiOfSample(seg.file,t.off[0],t.size[0])||t.n>1&&await seiOfSample(seg.file,t.off[1],t.size[1]))}catch(e){}}
+    if(!m.sei)delete m.smp;seg.meta=m;if(!m.err)rcPut(seg,'meta',m)}
   if(seg.meta.dur>0.5){seg.dur=seg.meta.dur;seg.durKnown=true}
-  const t=seg.meta.smp;if(t&&t.n&&TESLA_RE.test(seg.path||seg.name)){try{seg.meta.sei=!!(await seiOfSample(seg.file,t.off[0],t.size[0])||t.n>1&&await seiOfSample(seg.file,t.off[1],t.size[1]))}catch(e){}}
-  if(!seg.meta.sei)delete seg.meta.smp}return seg.meta}
+  return seg.meta}
+/* ---------- read cache: what was read from each clip (index, GPS, G-sensor) is kept in this browser (IndexedDB) ----------
+   Key: the clip's path, size and last-modified time, so a changed or new file is read again. A new RC.v reads all again. */
+addEventListener('pagehide',()=>{if(typeof RC!=='undefined')rcFlush()});
+const RC={v:'r1',db:null,p:null,pend:new Map(),t:0,hits:0,teleHits:0};
+function rcOpen(){if(RC.p)return RC.p;RC.p=new Promise(res=>{try{const r=indexedDB.open('dashlens-cache',1);r.onupgradeneeded=()=>{r.result.createObjectStore('clips')};
+  r.onsuccess=()=>{RC.db=r.result;res(RC.db)};r.onerror=r.onblocked=()=>res(null)}catch(e){res(null)}});return RC.p}
+const rcKey=s=>RC.v+'|'+s.path+'|'+s.file.size+'|'+(s.file.lastModified||0);
+async function rcLoad(segs){if(S.set.readCache===false||!segs.length)return;const db=await rcOpen();if(!db)return;
+  await new Promise(res=>{try{const tx=db.transaction('clips','readonly'),st=tx.objectStore('clips');
+    for(const s of segs){const q=st.get(rcKey(s));q.onsuccess=()=>{if(q.result)s.rc=q.result}}tx.oncomplete=tx.onerror=tx.onabort=()=>res()}catch(e){res()}})}
+function rcPut(s,field,val){if(S.set.readCache===false)return;const e=s.rc||(s.rc={});e[field]=val;e.at=Date.now();RC.pend.set(rcKey(s),e);if(!RC.t)RC.t=setTimeout(rcFlush,1500)}
+async function rcFlush(){RC.t=0;if(!RC.pend.size)return;const db=await rcOpen();const items=[...RC.pend];RC.pend.clear();if(!db)return;
+  try{const tx=db.transaction('clips','readwrite'),st=tx.objectStore('clips');for(const [k,v] of items)st.put(v,k)}catch(e){}}
+async function rcClear(){RC.pend.clear();clearTimeout(RC.t);RC.t=0;for(const s of L.segs)delete s.rc;const db=await rcOpen();if(!db)return;
+  await new Promise(res=>{try{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').clear();tx.oncomplete=tx.onerror=tx.onabort=()=>res()}catch(e){res()}})}
 /* ---------- text / subtitle tracks (some cameras keep GPS there) ---------- */
 function parseTextTrak(b,mdia,out){
   const mdhd=child(b,mdia,'mdhd'),ts=mdhd?(b[mdhd.s]===1?u32(b,mdhd.s+20):u32(b,mdhd.s+12)):1000;
@@ -1166,8 +1209,9 @@ function buildG(pts,fac){
       if(j>=0&&Math.abs(G.t[j]-G.t[i])<5000&&hav(G.lat[i],G.lon[i],G.lat[j],G.lon[j])>1.5)G.trk[i]=i<j?bearing(G.lat[i],G.lon[i],G.lat[j],G.lon[j]):bearing(G.lat[j],G.lon[j],G.lat[i],G.lon[i]);else G.trk[i]=i?G.trk[i-1]:0}
     if(G.spd[i]>G.max&&G.spd[i]<400)G.max=G.spd[i]}
   return G}
-async function readSegTelemetry(seg,job){
+async function readSegTelemetry(seg,job,pick){
   await metaOf(seg);let list=seg.meta.gps;
+  if(pick&&!pick.all&&(seg.meta.sei||!(list&&list.length)))return null;   // only GPS blocks are read in two passes
   if(seg.meta.sei){L.tele.src.add('Tesla SEI (in every frame)');return readTeslaSei(seg,job)}
   if((!list||!list.length)&&seg.meta.txt){L.tele.src.add('subtitle / text track');return readTextTrack(seg,job)}
   if((!list||!list.length)&&L.deepCh.has(seg.ch)&&!seg.scanned){seg.scanned=true;list=await scanFreeGPS(seg.file,job);seg.meta.gps=list}
@@ -1175,11 +1219,12 @@ async function readSegTelemetry(seg,job){
   const n=list.length,out=new Array(n).fill(null),raws=new Array(n).fill(null),mid=n>>1;
   if(!L.tele.blockSize)L.tele.blockSize=list[0][1];
   // group blocks lying within 64 KB of each other into one read (fewer, larger reads are much faster on SD cards)
-  const want=list.map(([o,z],i)=>[o,Math.min(Math.max(z,64),2048),i]).sort((a,b)=>a[0]-b[0]),runs=[];
+  const idx=list.map((_,i)=>i).filter(i=>!pick||pick(i));
+  const want=idx.map(i=>[list[i][0],Math.min(Math.max(list[i][1],64),2048),i]).sort((a,b)=>a[0]-b[0]),runs=[];
   for(const w of want){const r=runs[runs.length-1];if(r&&w[0]-r.e<=65536&&w[0]+w[1]-r.s<=1048576){r.e=Math.max(r.e,w[0]+w[1]);r.items.push(w)}else runs.push({s:w[0],e:w[0]+w[1],items:[w]})}
   const got=new Array(n);
-  await pool(runs,12,async r=>{if(job!==L.job)return;const b=await rd(seg.file,r.s,r.e-r.s);for(const [o,z,i] of r.items)got[i]=b.subarray(o-r.s,o-r.s+z)});
-  await pool(list.map((_,i)=>i),1,async i=>{if(job!==L.job||!got[i])return;const b=got[i];L.tele.blocks++;
+  await pool(runs,4,async r=>{if(job!==L.job)return;const b=await rd(seg.file,r.s,r.e-r.s);for(const [o,z,i] of r.items)got[i]=b.subarray(o-r.s,o-r.s+z)});
+  await pool(idx,1,async i=>{if(job!==L.job||!got[i])return;const b=got[i];L.tele.blocks++;
     if(!L.tele.hexFile&&i===0){L.tele.hex=hexdump(b,512);L.tele.hexFile=seg.name;L.tele.hexN=n}
     if(L.tele.hexFile===seg.name&&i===mid&&!L.tele.hex2)L.tele.hex2=hexdump(b,512);
     raws[i]=b;const r=decodeGpsBlock(b);if(r){out[i]=r;L.tele.decoded++;L.tele.fam[r.fam]=(L.tele.fam[r.fam]||0)+1;
@@ -1366,7 +1411,8 @@ function hideMsg(){$('#msgBox').hidden=true}
 function banner(msg){if(S.bannerOff===msg)return;$('#bannerT').innerHTML=msg;$('#banner').classList.add('show');S.bannerMsg=msg}
 // loading status: a card over the videos (can be hidden to a small pill in the top bar)
 const PSTEP={scan:['Finding your videos',''],dupes:['Checking for duplicate copies',''],clips:['Reading clip details',''],index:['Step 1 of 2: Indexing clips','You can start watching now. Scrubbing gets smoother as clips are indexed.'],
-  look:['Step 2 of 2: Looking for GPS and G-sensor data','You can keep watching. The map and G-sensor appear when this finishes.'],gps:['Step 2 of 2: Reading GPS and G-sensor data','You can keep watching. The map and G-sensor appear when this finishes.']};
+  look:['Step 2 of 2: Looking for GPS and G-sensor data','You can keep watching. The map and G-sensor appear when this finishes.'],gps:['Step 2 of 2: Reading GPS and G-sensor data','You can keep watching. The map and G-sensor appear when this finishes.'],
+  gpsq:['Step 2 of 2: Reading GPS and G-sensor data (quick pass)','You can keep watching. The whole route shows first; then the details are filled in.']};
 const fmtN=n=>n.toLocaleString();
 function progress(kind,frac,d,n){const p=$('#prog'),c=$('#loadCard');S.loadKind=kind;if(kind==null){p.classList.remove('show');c.classList.remove('show');return}
   const st=PSTEP[kind]||[kind,''],pct=frac==null?null:Math.round(clamp(frac,0,1)*100);
@@ -1471,10 +1517,13 @@ async function ingest(items,replace){
   if(replace){S.loadHidden=false;hideMsg();$('#sumCard').hidden=true}
   if(replace&&vids.length){pause();resetLibrary();EX.inT=EX.outT=null;S.incHidden=true;const ic=$('#incCard');ic.hidden=true;ic._k=null}
   const known=new Set(L.segs.map(s=>s.path+'|'+s.file.size));let fresh=[];let nv=0,lastY=performance.now();
-  for(const it of vids){if(++nv%100===0&&performance.now()-lastY>40){progress('scan',nv/vids.length,nv,vids.length);await new Promise(r=>setTimeout(r));lastY=performance.now()}const path=it.path||it.file.webkitRelativePath||it.file.name;const k=path+'|'+it.file.size;if(known.has(k))continue;known.add(k);
+  // the first look at a file's size makes the browser check the file on disk (on the main thread), so give the page
+  // time to draw often: on an SD card or a hard disk this loop can take seconds
+  for(const it of vids){if(++nv%16===0&&performance.now()-lastY>30){progress('scan',nv/vids.length,nv,vids.length);await new Promise(r=>setTimeout(r));lastY=performance.now()}const path=it.path||it.file.webkitRelativePath||it.file.name;const k=path+'|'+it.file.size;if(known.has(k))continue;known.add(k);
     const p=parseName(it.file.name,path);const seg={file:it.file,path,name:it.file.name,nkey:(p.stem+'.'+((it.file.name.match(/\.([^.]+)$/)||[])[1]||'')).toLowerCase(),copyName:p.copyName,ch:p.ch||'A',chSrc:p.ch?'name':null,tsrc:p.t!=null?'name':null,start:p.t,start0:p.t,corr:0,dur:null,durKnown:false,cat:p.cat||catOf(path),meta:null,url:null,group:p.group};
     L.segs.push(seg);fresh.push(seg)}
   {const ks=new Set(L.side.map(x=>x.file.name+'|'+x.file.size));for(const x of side){const k=x.file.name+'|'+x.file.size;if(!ks.has(k)){ks.add(k);L.side.push(x)}}}
+  if(replace)DISK={};IO.n=IO.bytes=0;RC.hits=RC.teleHits=0;mapWarm();await rcLoad(fresh);
   fresh=await resolveUnnamed(fresh);
   if(S.cancel){progress(null);pause();resetLibrary();rebuildModel();ensureTiles();applyLayout();buildTripSel();buildChRows();adaptUI();TL.dirty=true;$('#empty').classList.remove('hide');return}
   const first=!S.T||replace;
@@ -1483,21 +1532,25 @@ async function ingest(items,replace){
   if(first&&L.spans.length){S.T=L.spans[0].s;S.loadT=S.T;fitView()}
   TL.dirty=true;
   adaptUI();
-  await metaJob(fresh);
-  telemetryJob();
+  // the index of every clip and the GPS are read at the same time: the GPS camera's clips first, nearest to the playhead first
+  L.job++;const mj=metaJob(fresh),jb=L.job;telemetryJob(true).catch(e=>{console.warn(e);if(jb===L.job)L.teleBusy=false});await mj;
 }
 async function metaJob(segs){
   const job=L.job;const todo=segs.filter(s=>!s.meta);
   // nearest to the playhead first
   todo.sort((a,b)=>Math.abs(a.start-S.T)-Math.abs(b.start-S.T));
   let d=0,last=0;
-  await pool(todo,6,async s=>{if(job!==L.job)return;await metaOf(s);d++;const now=performance.now();if(now-last>350){last=now;progress('index',d/todo.length,d,todo.length);rebuildModel();if(!TL.user)fitView();TL.dirty=true;buildTripSel()}});
-  if(job!==L.job)return;rebuildModel();if(!TL.user)fitView();TL.dirty=true;buildTripSel();buildAudSel();progress('look',null);updateDiag();
+  await pool(todo,6,async s=>{if(job!==L.job)return;
+    while(L.teleBusy&&DISK.mode!=='par'&&DISK.trial&&job===L.job)await sleep(150);
+    await metaOf(s);d++;const now=performance.now();if(now-last>350){last=now;if(!L.teleBusy)progress('index',d/todo.length,d,todo.length);rebuildModel();if(!TL.user)fitView();TL.dirty=true;buildTripSel()}});
+  if(job!==L.job)return;rebuildModel();if(!TL.user)fitView();TL.dirty=true;buildTripSel();buildAudSel();if(!L.teleBusy)progress(L.teleDone?null:'look',null);updateDiag();rcFlush();
   if(!HEVC_OK&&L.segs.some(s=>s.meta&&/^(hvc1|hev1)$/.test(s.meta.codec)))banner('Your clips are H.265 (HEVC) and this browser can’t decode them. Use <b>Chrome</b> with hardware acceleration on (Edge on Windows also needs the HEVC Video Extensions).');
 }
-async function telemetryJob(){
-  const job=++L.job;L.teleDone=false;$('#dataNote').classList.remove('show');L.accPts=[];L.sideRaw=[];L.tz=null;for(const s of L.segs)s.tele=null;L.tele.blocks=0;L.tele.decoded=0;L.tele.hexFix=null;L.tele.nmeaScan=0;L.tele.nmeaTypes=null;L.tele.fam={};L.tele.files=0;L.tele.filesWith=0;L.tele.src=new Set();L.tele.notes=[];L.accLay=undefined;L.tele.accNote='';L.tele.hex='';L.tele.hex2='';L.tele.hexFile='';L.tele.blockSize=0;
-  const keys=L.keys;if(!keys.length){progress(null);return}
+async function telemetryJob(keep){
+  const job=keep?L.job:++L.job;L.teleBusy=true;L.teleDone=false;$('#dataNote').classList.remove('show');L.accPts=[];L.sideRaw=[];L.tz=null;for(const s of L.segs)s.tele=null;L.tele.blocks=0;L.tele.decoded=0;L.tele.hexFix=null;L.tele.nmeaScan=0;L.tele.nmeaTypes=null;L.tele.fam={};L.tele.files=0;L.tele.filesWith=0;L.tele.src=new Set();L.tele.notes=[];L.accLay=undefined;L.tele.accNote='';L.tele.hex='';L.tele.hex2='';L.tele.hexFile='';L.tele.blockSize=0;
+  const keys=L.keys;if(!keys.length){L.teleBusy=false;progress(null);return}
+  // the index of one clip of each camera says which camera has the GPS
+  await pool(keys.map(k=>{const a=L.chans.get(k).all;let b=a[0],bd=Infinity;for(const s of a){const d=Math.abs(s.start-S.T);if(d<bd){bd=d;b=s}}return b}).filter(Boolean),4,metaOf);if(job!==L.job)return;
   const withAtom=keys.filter(k=>L.chans.get(k).all.some(s=>s.meta&&(s.meta.gps&&s.meta.gps.length||s.meta.txt||s.meta.sei)));
   let order=withAtom.slice();
   if(!order.length){
@@ -1513,19 +1566,49 @@ async function telemetryJob(){
   cand.sort((a,b)=>(pr.get(a.ch)-pr.get(b.ch))||(Math.abs(a.start-S.T)-Math.abs(b.start-S.T)));
   const covered=[];const isCov=s=>{let c=0;const e=s.start+s.dur*1000;for(const [a,b] of covered){const o=Math.min(b,e)-Math.max(a,s.start);if(o>0)c+=o}return c>0.8*(e-s.start)};
   let d=0,last=0,lastTele=0;
-  for(const s of cand){
-    if(job!==L.job)return;
-    d++;if(s.ch!==order[0]&&isCov(s))continue; // every clip of the main GPS camera is read, so overlaps can be checked
-    L.tele.files++;
-    const r=await readSegTelemetry(s,job);if(job!==L.job)return;
+  // several clips at the same time (a fast disk answers many reads at once); the main GPS camera first, so the other
+  // cameras' clips can be skipped where it already has the data
+  const one=async s=>{if(job!==L.job)return;
+    d++;if(s.ch!==order[0]&&isCov(s))return;
+    L.tele.files++;let r;
+    if(s.rc&&'tele' in s.rc){await metaOf(s);r=s.rc.tele;RC.teleHits++;if(r){L.tele.blocks+=r.length;L.tele.decoded+=r.filter(Boolean).length}}
+    else{r=await readSegTelemetry(s,job);if(job!==L.job)return;if(s.meta&&!s.meta.err)rcPut(s,'tele',r||null)}
     if(r){s.tele={smp:r};if(!r.some(x=>x&&(x.acc||x.accs))&&s.meta.gsen&&s.meta.gsen.length>=6){s.tele.gsen=s.meta.gsen;L.tele.src.add("'gsen' atom")}
       const got=r.some(x=>x&&x.lat!=null&&x.valid!==false),anyAcc=r.some(x=>x&&(x.acc||x.accs));if(got||anyAcc){L.tele.filesWith++;covered.push([s.start,s.start+s.dur*1000])}}
-    const now=performance.now();if(now-last>250){progress('gps',d/cand.length,d,cand.length)}
-    if(now-lastTele>Math.max(600,(L.teleCost||0)*8)){lastTele=now;const t0=performance.now();rebuildTele(false);L.teleCost=performance.now()-t0}
-  }
+    const now=performance.now();if(now-last>250){last=now;progress('gps',d/cand.length,d,cand.length)}
+    if(now-lastTele>Math.max(600,(L.teleCost||0)*8)){lastTele=now;const t0=performance.now();rebuildTele(false);L.teleCost=performance.now()-t0}};
+  const main=cand.filter(s=>s.ch===order[0]),rest=cand.filter(s=>s.ch!==order[0]);
+  // the first clip alone: it finds where this camera keeps its G-sensor data, for all the other clips
+  if(main.length)await one(main[0]);
+  // measure the disk with the next clips (read in full), unless they are in the read cache
+  let todo=main.slice(1);const unread=todo.filter(s=>!(s.rc&&'tele' in s.rc));
+  if(!DISK.mode&&unread.length>=80){const t=unread.slice(0,20);await diskTrial(t,one);if(job!==L.job)return;const ts=new Set(t);todo=todo.filter(s=>!ts.has(s))}
+  // the GPS camera's clips in two passes: first every 5th GPS block of every clip (the whole route, speed and map
+  // in a fifth of the time), then the other blocks. Not on a hard disk: there, the seeks would cost more than they save.
+  const K=5,quick=todo.filter(s=>!(s.rc&&'tele' in s.rc)),par=DISK.par||6;
+  if(quick.length>40&&DISK.mode!=='seek'){const pA=i=>i%K===0;
+    await pool(quick,par,async s=>{if(job!==L.job)return;const r=await readSegTelemetry(s,job,pA);if(job!==L.job)return;d++;
+      if(r){s.tele={smp:r};s.telePart=true;if(r.some(x=>x&&x.lat!=null&&x.valid!==false))covered.push([s.start,s.start+s.dur*1000])}
+      const now=performance.now();if(now-last>250){last=now;progress('gpsq',d/(cand.length+quick.length),d,cand.length+quick.length)}
+      if(now-lastTele>Math.max(600,(L.teleCost||0)*8)){lastTele=now;const t0=performance.now();rebuildTele(false);L.teleCost=performance.now()-t0}});
+    if(job!==L.job)return;const t0=performance.now();rebuildTele(false);L.teleCost=performance.now()-t0;
+    const pB=i=>i%K!==0;
+    await pool(quick,par,async s=>{if(job!==L.job)return;if(!s.telePart){await one(s);return}
+      L.tele.files++;const r=await readSegTelemetry(s,job,pB);if(job!==L.job)return;d++;
+      const a=s.tele.smp;if(r)for(let i=0;i<a.length;i++)if(r[i])a[i]=r[i];delete s.telePart;
+      if(s.meta&&!s.meta.err)rcPut(s,'tele',a);
+      if(!a.some(x=>x&&(x.acc||x.accs))&&s.meta.gsen&&s.meta.gsen.length>=6){s.tele.gsen=s.meta.gsen;L.tele.src.add("'gsen' atom")}
+      if(a.some(x=>x&&(x.lat!=null&&x.valid!==false||x.acc||x.accs)))L.tele.filesWith++;
+      const now=performance.now();if(now-last>250){last=now;progress('gps',d/(cand.length+quick.length),d,cand.length+quick.length)}
+      if(now-lastTele>Math.max(600,(L.teleCost||0)*8)){lastTele=now;const t0=performance.now();rebuildTele(false);L.teleCost=performance.now()-t0}});
+    if(job!==L.job)return;
+    await pool(todo.filter(s=>s.rc&&'tele' in s.rc),par,one)}
+  else await pool(todo,par,one);
+  if(job!==L.job)return;
+  await pool(rest,par,one);if(job!==L.job)return;
   for(const it of L.side){try{await parseSidecar(it)}catch(e){L.tele.notes.push('sidecar '+it.file.name+': '+e)}}
   if(job!==L.job)return;
-  rebuildTele(true);progress(null);L.teleDone=true;applyLayout();adaptUI();evDirty();loadSummary();
+  rebuildTele(true);L.teleBusy=false;progress(L.segs.every(s=>s.meta)?null:'index',null);L.teleDone=true;rcFlush();applyLayout();adaptUI();evDirty();loadSummary();
   if(L.tele.movedNow&&L.spans.length&&S.T===S.loadT&&!S.playing){S.T=S.loadT=L.spans[0].s;if(!TL.user)fitView()}
   if(!L.G&&!L.A)L.tele.notes.push('No telemetry decoded.'+(L.tele.blocks?' GPS blocks exist but their format is not recognised yet.':' No GPS blocks found in the clips.'));
   updateDiag();
@@ -2208,7 +2291,11 @@ function snapshot(id){const p=P.get(id);const v=p&&p.shown;if(!v||v.readyState<2
 /* =====================================================================
    Mini map (dependency-free slippy map on a canvas)
    ===================================================================== */
-const ESRI=n=>(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/${z}/${y}/${x}`;
+// Esri serves the same tiles from two host names. Over HTTP/1.1 a browser opens at most 6 connections to each,
+// so tiles alternate between the two: twice as many tiles load at the same time.
+const ESRI_H=['server','services'];
+const ESRI=n=>(z,x,y)=>`https://${ESRI_H[(x+y)&1]}.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/${z}/${y}/${x}`;
+function mapWarm(){if(mapWarm.done||!S.set.mapTiles)return;mapWarm.done=true;for(const h of ESRI_H){const l=document.createElement('link');l.rel='preconnect';l.href=`https://${h}.arcgisonline.com`;document.head.appendChild(l)}}
 const MAPSRC={
   'esri-hyb':{name:'Satellite with labels',layers:[ESRI('World_Imagery'),ESRI('Reference/World_Transportation'),ESRI('Reference/World_Boundaries_and_Places')],attr:'Imagery © Esri, Maxar, Earthstar Geographics. Labels © Esri',max:19},
   'esri-sat':{name:'Satellite',layers:[ESRI('World_Imagery')],attr:'Imagery © Esri, Maxar, Earthstar Geographics',max:19},
@@ -2248,8 +2335,8 @@ class MiniMap{
   clickSeek(e){const G=L.G;if(!G)return;const r=this.cv.getBoundingClientRect();const s=256*2**this.z;const wx=this.cx+(e.clientX-r.left-this.w/2)/s,wy=this.cy+(e.clientY-r.top-this.h/2)/s;
     let best=-1,bd=1e18;for(let i=0;i<G.n;i++){const dx=G.wx[i]-wx,dy=G.wy[i]-wy,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}
     if(best>=0&&Math.sqrt(bd)*s<14){seekTo(G.t[best]);toast(`Jumped to ${fTime(G.t[best])}`)}}
-  tile_(li,z,x,y){const n=2**z;if(y<0||y>=n)return null;x=((x%n)+n)%n;const k=li+'/'+z+'/'+x+'/'+y;let t=this.tiles.get(k);if(t&&(this._tick=(this._tick||0)+1)%8===0){this.tiles.delete(k);this.tiles.set(k,t)}
-    if(!t){const fn=this.src.layers[li];if(!fn)return null;t={img:new Image(),ok:false};t.img.decoding='async';t.img.onload=()=>{t.ok=true;if(!li)this.oks++;this.bgv=(this.bgv|0)+1;this.dirty=true};t.img.onerror=()=>{t.err=true;if(!li)this.errs++;this.bgv=(this.bgv|0)+1;this.dirty=true};
+  tile_(li,z,x,y,hi){const n=2**z;if(y<0||y>=n)return null;x=((x%n)+n)%n;const k=li+'/'+z+'/'+x+'/'+y;let t=this.tiles.get(k);if(t&&(this._tick=(this._tick||0)+1)%8===0){this.tiles.delete(k);this.tiles.set(k,t)}
+    if(!t){const fn=this.src.layers[li];if(!fn)return null;t={img:new Image(),ok:false};t.img.decoding='async';t.img.fetchPriority=hi?'high':'low';t.img.onload=()=>{t.ok=true;if(!li)this.oks++;this.bgv=(this.bgv|0)+1;this.dirty=true};t.img.onerror=()=>{t.err=true;if(!li)this.errs++;this.bgv=(this.bgv|0)+1;this.dirty=true};
       t.img.src=fn(z,x,y);this.tiles.set(k,t);if(this.tiles.size>360){for(const [kk,ot] of this.tiles){if(!ot.ok&&!ot.err)continue;this.tiles.delete(kk);if(this.tiles.size<=280)break}}}
     return t}
   frame(){const g=gpsAt(S.T);const key=g?g.wx.toFixed(9)+','+g.wy.toFixed(9)+','+g.trk.toFixed(1):'none';if(key!==this.last){this.last=key;this.dirty=true}
@@ -2269,6 +2356,13 @@ class MiniMap{
     c.fillStyle='#141414';c.fillRect(0,0,LW,LH);
     c.strokeStyle='#ffffff0c';c.lineWidth=1;const gs=64;for(let x=-((ax%gs)+gs)%gs;x<LW;x+=gs){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,LH);c.stroke()}for(let y=-((ay%gs)+gs)%gs;y<LH;y+=gs){c.beginPath();c.moveTo(0,y+.5);c.lineTo(LW,y+.5);c.stroke()}
     if(this.src.layers.length){const x0=Math.floor(ax/256),x1=Math.floor((ax+LW)/256),y0=Math.floor(ay/256),y1=Math.floor((ay+LH)/256);
+      // request order: a low-zoom picture of the view first (one tile shows something at once), then the photo tiles in
+      // view from the centre out, then the labels in view, then the tiles around the view
+      const vx0=Math.floor((ax+M)/256),vx1=Math.floor((ax+M+W)/256),vy0=Math.floor((ay+M)/256),vy1=Math.floor((ay+M+H)/256),cx=(vx0+vx1)/2,cy=(vy0+vy1)/2,want=[];
+      if(z>=4)for(let ty=vy0>>2;ty<=vy1>>2;ty++)for(let tx=vx0>>2;tx<=vx1>>2;tx++)want.push([0,z-2,tx,ty,-1]);
+      for(let li=0;li<this.src.layers.length;li++)for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const vis=tx>=vx0&&tx<=vx1&&ty>=vy0&&ty<=vy1;
+        want.push([li,z,tx,ty,(vis?0:2000)+(li?1000:0)+Math.hypot(tx-cx,ty-cy)])}
+      want.sort((a,b)=>a[4]-b[4]);for(const [li,zz,tx,ty,o] of want)this.tile_(li,zz,tx,ty,o<1000);
       for(let li=0;li<this.src.layers.length;li++)for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const dx=tx*256-ax,dy=ty*256-ay;const tl=this.tile_(li,z,tx,ty);
         if(tl&&tl.ok){c.drawImage(tl.img,dx,dy,256,256);continue}
         for(let k=1;k<=4;k++){const pz=z-k;if(pz<0)break;const f=2**k;const px=Math.floor(tx/f),py=Math.floor(ty/f);const n=2**pz;const kk=li+'/'+pz+'/'+(((px%n)+n)%n)+'/'+py;const pt=this.tiles.get(kk);
@@ -2582,6 +2676,7 @@ function updateDiag(full){
     lines.push(`     boxes: ${(m.top||[]).join(' ')} | moov: ${(m.kids||[]).join(' ')} | tracks: ${(m.traks||[]).join(' ')}${m.udta?' | udta: '+m.udta.join(' '):''}`)}}
   lines.push(`Drives: ${L.spans.length}${L.spans.length?`, ${fDate(L.tMin)} ${fTime(L.tMin)} → ${fDate(L.tMax)} ${fTime(L.tMax)}`:''}`);
   lines.push(`Telemetry sources: ${[...t.src].join(', ')||'none yet'}`);
+  lines.push(`Reading: ${fmtN(IO.n)} file reads, ${(IO.bytes/1048576).toFixed(0)} MB; from the read cache: ${fmtN(RC.hits)} clip indexes, ${fmtN(RC.teleHits)} GPS clips; disk plan: ${DISK.mode==='seek'?'one clip at a time (hard disk)':DISK.mode==='par'?'six clips at a time':'not measured'}${DISK.rate?` (${DISK.rate.join(' / ')} reads/ms)`:''}`);
   lines.push(`Files read: ${t.files}, with data: ${t.filesWith}; blocks read: ${t.blocks}, decoded: ${t.decoded}; formats: ${Object.entries(t.fam).map(([k,v])=>k+'×'+v).join(', ')||'-'}`);
   lines.push(`GPS points: ${L.G?L.G.n:0}${L.G?`, max speed ${Math.round(L.G.max)} km/h`:''}; speed field: ${t.spdNote||'-'}`);
   lines.push(`G-sensor samples: ${L.A?L.A.n:0}${L.A?`; scale ${t.gNote}; gravity axis ${'XYZ'[L.A.grav]}`:''}${t.accNote?'; '+t.accNote:''}`);
@@ -2616,6 +2711,7 @@ function bindSettings(){
     if(f==='label')c.label=t.value.trim();
     save();const p=P.get(k);if(p)p.applyCfg();buildTilesMenu();buildAudSel()});
   const bindChk=(id,get,set)=>{const e=$(id);e.checked=get();e.onchange=()=>{set(e.checked);save()}};
+  bindChk('#sCache',()=>S.set.readCache!==false,v=>{S.set.readCache=v;if(!v)rcClear()});
   bindChk('#sRetime',()=>S.set.gpsRetime!==false,v=>{S.set.gpsRetime=v;rebuildTele(true)});
   bindChk('#sComp',()=>S.set.compress,v=>{S.set.compress=v;const t=S.T;rebuildModel();fitView();S.T=t});
   const catIds=['#sCatN','#sCatE','#sCatP'],catLock=()=>{const on=catIds.filter(x=>$(x).checked);for(const x of catIds)$(x).disabled=on.length===1&&$(x).checked;$('#catWhy').hidden=on.length!==1};
@@ -2884,7 +2980,7 @@ function onKey(e){
 MONO=getComputedStyle(document.body).getPropertyValue('--mono')||'monospace';
 tlInit();bindControls();bindSettings();bindFiles();ensureTiles();applyLayout();buildChRows();adaptUI();syncEvNav();
 $('#bLoadCancel').onclick=cancelLoad;syncPriv();
-$('#bForget').onclick=e=>{const b=e.currentTarget;if(!b._arm){b._arm=1;b.textContent='Click again to forget';setTimeout(()=>{b._arm=0;b.textContent='Forget'},3000);return}b._arm=0;b.textContent='Forget';store.set('resume',{});PINS.list=[];PINS.fp=L.segs.length?libFp():null;renderPins();TL.dirty=true;toast('Saved positions and pins forgotten')};
+$('#bForget').onclick=e=>{const b=e.currentTarget;if(!b._arm){b._arm=1;b.textContent='Click again to forget';setTimeout(()=>{b._arm=0;b.textContent='Forget'},3000);return}b._arm=0;b.textContent='Forget';store.set('resume',{});PINS.list=[];PINS.fp=L.segs.length?libFp():null;renderPins();TL.dirty=true;rcClear();toast('Saved positions, pins and read data forgotten')};
 $('#bRangeX').onclick=$('#bEvdClear').onclick=()=>{EX.inT=EX.outT=null;syncEvd()};$('#bEvdStrong').onclick=useStrongest;
 $('#bMsgX').innerHTML=IC.x;$('#bMsgX').onclick=hideMsg;$('#bSumX').innerHTML=IC.x;$('#bSumX').onclick=()=>{$('#sumCard').hidden=true;showTips()};
 $('#bSumDet').onclick=()=>showDetails();$('#bDetX').onclick=()=>$('#detModal').classList.remove('show');$('#detModal').onclick=e=>{if(e.target.id==='detModal')e.target.classList.remove('show')};

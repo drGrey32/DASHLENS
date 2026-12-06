@@ -33,6 +33,7 @@ It just sits there, quietly doing its fucking job. A concept apparently lost on 
 - **Snapshots:** Preserve particularly distinguished moments of human incompetence.
 - **Jump to the events:** "Next event", "Previous event" and a list with the time, peak g and speed, so you don't scrub through 40 minutes of motorway to find the one second that matters.
 - **Save evidence:** One click saves an evidence folder: the moment from every camera as one video file (with the time, speed and G-force on it), a printable incident summary, exact copies of the original files, the GPS route, and SHA-256 checksums of everything. Your original files stay untouched.
+- **Fast with big cards:** DashLens reads the GPS route first and fills in the details while you watch, and it adapts to SSDs, SD cards and hard disks. It also remembers what it read (in your browser only), so the same footage opens in seconds the next time.
 - **Straight to the point:** After loading, DashLens shows the strongest moment in the footage and says why it picked it. Hover over the timeline to see the frame under the pointer.
 - **Whole-drive overview:** A thin strip above the timeline shows all your footage, with events, pins and gaps. Click it to jump there. Zoom presets go from the whole drive down to 10 seconds.
 - **Numbers on the lanes:** The speed and G-force lanes show the value under the pointer. Shift + drag on the timeline selects a range and tells you its top speed, peak G-force and speed change, and the map shows that part of the route.

@@ -31,6 +31,20 @@ Fewer choices at each step (Hick's law) [INT-28].
   3 cameras, 2 events, 31 duplicates hidden".
 - **Errors stay on the screen, never in a toast** [INT-16]. Example: "No .MP4 or .MOV files in this folder. Choose
   the folder that holds Normal, Event and Parking." Users miss a toast that closes after a few seconds.
+- **Fast loading: the fewest reads, the most useful first** [R]. A large card holds thousands of clips, and the GPS of
+  each clip is in about 60 small blocks inside the video data, so the number of reads sets the load time, not the
+  amount of data. Rules:
+  - Read each clip's index with one read from the end of the file, where most cameras put it.
+  - Start reading GPS at once (the GPS camera's clips, nearest to the playhead first), beside the index of the
+    other cameras, never after it.
+  - Show the whole route first: read every 5th GPS block of all clips, then fill in the rest.
+  - Measure the disk with the first clips: several clips at a time for an SSD or SD card; one clip at a time, in
+    order, for a hard disk, where reads in other files cost a seek.
+  - Keep what was read (index, GPS, G-sensor) in the browser, keyed by path, size and file time, so the same footage
+    opens in seconds next time (Settings, Privacy, "Open the same footage faster"; Forget empties it).
+  - Never block the page for long: give it time to draw at least every 35 ms while the file list is read.
+  - Map tiles: open the connection while the clips are read, ask for the visible photo tiles first (from the centre
+    out), then the labels, then the tiles around the view; a low-zoom tile fills the view at once.
 - **Say what the app changed for the user** [FLOW-1, INT-15]. "Corrected the time of 3 clips" and "31 duplicates
   hidden" open to the list of the files concerned.
 
@@ -211,7 +225,10 @@ The timeline is the centre of the product.
   feature.
 - **Make the claim checkable** [R]. Settings, Privacy counts the internet requests from the browser's own log, names
   their hosts, tells the user how to check it in the browser's Network tab, says what is kept in the browser, and
-  has a button to forget it.
+  has a button to forget it. What DashLens read from the clips (GPS positions too) is kept only in this browser, with
+  its own switch; Forget and turning the switch off empty it.
+- **Map tiles come from two Esri host names** (server. and services.arcgisonline.com), so that twice as many load at
+  the same time. Both are Esri; the internet request count names them.
 - **No dark patterns** (ETHIC rules): no paid tier, no nags, no rating prompts, least of all after an incident.
 - **Calm words inside the app.** The README's humour fits the project page. In the app, the user may have just had a
   crash (PSY research on stress and trust).
