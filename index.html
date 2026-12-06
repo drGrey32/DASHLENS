@@ -767,7 +767,7 @@ const chLabel=k=>{const c=chCfg(k);if(c.label)return /^[A-D]$/.test(k)?`${c.labe
 /* =====================================================================
    Library model
    ===================================================================== */
-const VERSION='1.9.0';   // semantic version: major.minor.patch, bumped with every release
+const VERSION='1.9.1';   // semantic version: major.minor.patch, bumped with every release
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const HEVC_OK=(()=>{try{const v=document.createElement('video');return !!(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')||v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'))}catch(e){return false}})();
 const VIDEO_EXT=/\.(mp4|mov|m4v|mkv|webm|ts|avi|mts|insv)$/i, SIDE_EXT=/\.(nmea|gps|gpx|3gf|txt|log)$/i;
@@ -902,6 +902,23 @@ async function parseMp4(file){
 function bytesHas(b,str){const n=str.length,c0=str.charCodeAt(0);outer:for(let i=0;i+n<=b.length;i++){if(b[i]!==c0)continue;for(let j=1;j<n;j++)if(b[i+j]!==str.charCodeAt(j))continue outer;return true}return false}
 function sphMark(b){if(bytesHas(b,'sv3d'))return bytesHas(b,'cbmp')||bytesHas(b,'mshp')?'other':'equi';
   if(bytesHas(b,'GSpherical'))return bytesHas(b,'equirectangular')?'equi':'other';return null}
+// WebCodecs codec string from the 'hvcC' box (ISO/IEC 14496-15, annex E)
+function hevcCodec(fmt,c){const sp=c[1]>>6,tier=(c[1]>>5)&1,prof=c[1]&31,comp=u32(c,2);let r=0;for(let i=0;i<32;i++)if((comp>>>i)&1)r|=1<<(31-i);
+  const cons=[...c.slice(6,12)];while(cons.length&&!cons[cons.length-1])cons.pop();
+  return `${fmt}.${['','A','B','C'][sp]}${prof}.${(r>>>0).toString(16)}.${tier?'H':'L'}${c[12]}${cons.map(x=>'.'+x.toString(16)).join('')}`}
+// a video track's samples (offset, size, time, key frame) and decoder set-up, to decode it with WebCodecs
+function vTrackInfo(b,trak,mdia){const mdhd=child(b,mdia,'mdhd'),ts=mdhd?(b[mdhd.s]===1?u32(b,mdhd.s+20):u32(b,mdhd.s+12)):1000;
+  const minf=child(b,mdia,'minf'),stbl=minf&&child(b,minf,'stbl');if(!stbl)return null;const st=sampleTable(b,stbl);if(!st)return null;
+  const stsd=child(b,stbl,'stsd'),e=stsd.s+8,esz=u32(b,e),fmt=cc(b,e+4),w=(b[e+32]<<8)|b[e+33],h=(b[e+34]<<8)|b[e+35];let desc=null,codec=null;
+  for(const c of boxes(b,e+8+78,e+esz)){if(c.type==='avcC'){desc=b.slice(c.s,c.e);codec=fmt+'.'+[1,2,3].map(i=>desc[i].toString(16).padStart(2,'0')).join('')}
+    else if(c.type==='hvcC'){desc=b.slice(c.s,c.e);codec=hevcCodec(fmt,desc)}}
+  if(!codec)return null;const n=st.n,pts=new Float64Array(n);
+  {const x=child(b,stbl,'stts'),en=u32(b,x.s+4);let k=0,d=0;for(let r=0;r<en&&k<n;r++){const c=u32(b,x.s+8+r*8),dd=u32(b,x.s+12+r*8);for(let j=0;j<c&&k<n;j++){pts[k++]=d;d+=dd}}}
+  {const x=child(b,stbl,'ctts');if(x){const v=b[x.s],cn=u32(b,x.s+4);let k=0;for(let r=0;r<cn&&k<n;r++){const c=u32(b,x.s+8+r*8),o=v===1?i32(b,x.s+12+r*8):u32(b,x.s+12+r*8);for(let j=0;j<c&&k<n;j++)pts[k++]+=o}}}
+  let mt=0;const edts=child(b,trak,'edts');if(edts){const el2=child(b,edts,'elst');if(el2){const v=b[el2.s],cnt=u32(b,el2.s+4);for(let i=0;i<cnt;i++){const o=el2.s+8+i*(v===1?20:12);const m=v===1?(i32(b,o+8)<0?-1:u64(b,o+8)):i32(b,o+4);if(m>=0){mt=m;break}}}}
+  for(let i=0;i<n;i++)pts[i]=(pts[i]-mt)/ts;
+  const key=new Uint8Array(n),ss=child(b,stbl,'stss');if(ss){const sn=u32(b,ss.s+4);for(let i=0;i<sn;i++){const x=u32(b,ss.s+8+i*4)-1;if(x>=0&&x<n)key[x]=1}}else key.fill(1);
+  return {codec,desc,w,h,n,pts,off:st.off,size:st.size,key}}
 function parseTrak(b,trak,out){
   const mdia=child(b,trak,'mdia');if(!mdia)return;
   const hd=child(b,mdia,'hdlr');const ht=hd?cc(b,hd.s+8):'';
@@ -909,6 +926,7 @@ function parseTrak(b,trak,out){
   if(/^(text|sbtl|subt|meta|data|gps )$/.test(ht)&&!out.txt){try{parseTextTrak(b,mdia,out)}catch(e){console.warn('text',e)}return}
   if(ht==='soun'){out.hasAudio=true;if(!out.aud)try{parseAudio(b,mdia,out)}catch(e){console.warn('audio',e)}return}
   if(ht==='vide')out.vtracks=(out.vtracks||0)+1;
+  if(ht==='vide'&&out.codec){if(!out.v2)try{out.v2=vTrackInfo(b,trak,mdia)}catch(e){console.warn('v2',e)}return}
   if(ht!=='vide'||out.codec)return;
   const mdhd=child(b,mdia,'mdhd');const ts=mdhd?(b[mdhd.s]===1?u32(b,mdhd.s+20):u32(b,mdhd.s+12)):1000;
   const minf=child(b,mdia,'minf');const stbl=minf&&child(b,minf,'stbl');if(!stbl)return;
@@ -977,7 +995,7 @@ async function metaRead(seg){
 /* ---------- read cache: what was read from each clip (index, GPS, G-sensor) is kept in this browser (IndexedDB) ----------
    Key: the clip's path, size and last-modified time, so a changed or new file is read again. A new RC.v reads all again. */
 addEventListener('pagehide',()=>{if(typeof RC!=='undefined')rcFlush()});
-const RC={v:'r2',db:null,p:null,pend:new Map(),t:0,hits:0,teleHits:0};
+const RC={v:'r3',db:null,p:null,pend:new Map(),t:0,hits:0,teleHits:0};
 function rcOpen(){if(RC.p)return RC.p;RC.p=new Promise(res=>{try{const r=indexedDB.open('dashlens-cache',1);r.onupgradeneeded=()=>{r.result.createObjectStore('clips')};
   r.onsuccess=()=>{RC.db=r.result;res(RC.db)};r.onerror=r.onblocked=()=>res(null)}catch(e){res(null)}});return RC.p}
 const rcKey=s=>RC.v+'|'+s.path+'|'+s.file.size+'|'+(s.file.lastModified||0);
@@ -1558,7 +1576,7 @@ async function metaJob(segs){
     while(L.teleBusy&&DISK.mode!=='par'&&DISK.trial&&job===L.job)await sleep(150);
     await metaOf(s);d++;const now=performance.now();if(now-last>350){last=now;if(!L.teleBusy)progress('index',d/todo.length,d,todo.length);rebuildModel();if(!TL.user)fitView();TL.dirty=true;buildTripSel()}});
   if(job!==L.job)return;rebuildModel();if(!TL.user)fitView();TL.dirty=true;buildTripSel();buildAudSel();if(!L.teleBusy)progress(L.teleDone?null:'look',null);updateDiag();rcFlush();
-  if(L.segs.some(s=>sphKind(s)==='dual'))banner('These Insta360 files keep each lens in its own video track, and a browser can play only the first one, so DashLens shows one lens for now. For the full 360° view, export the clips from Insta360 Studio as <b>360° video (MP4)</b> and open those.');
+  if(L.segs.some(s=>sphKind(s)==='dual-x'))banner('These Insta360 files keep each lens in its own video track. This browser cannot decode the second track (it has no WebCodecs), so DashLens shows one lens. Use a current Chrome or Edge. For the full 360° view, export the clips from Insta360 Studio as <b>360° video (MP4)</b> and open those.');
   else if(!HEVC_OK&&L.segs.some(s=>s.meta&&/^(hvc1|hev1)$/.test(s.meta.codec)))banner('Your clips are H.265 (HEVC) and this browser can’t decode them. Use <b>Chrome</b> with hardware acceleration on (Edge on Windows also needs the HEVC Video Extensions).');
 }
 async function telemetryJob(keep){
@@ -1649,7 +1667,8 @@ function mkVid(){
    the whole sphere opened out flat. */
 const SPH_VIEWS=[['front','Front'],['right','Right'],['rear','Rear'],['left','Left'],['all','All around']];
 const SPH_YAW={front:0,right:90,rear:180,left:-90};
-const SPH_FS=`precision highp float;varying vec2 uv;uniform sampler2D t;uniform float yaw,pitch,fov,asp,pano,kind,lens,sw;const float PI=3.14159265;
+const SPH_FS=`precision highp float;varying vec2 uv;uniform sampler2D t;uniform sampler2D t2;uniform float yaw,pitch,fov,asp,pano,kind,lens,sw;const float PI=3.14159265;
+vec2 one(vec3 d){float th=acos(clamp(d.z,-1.0,1.0)),r=th/(lens*0.5),ph=atan(d.y,d.x);return vec2(0.5+r*0.5*cos(ph),0.5-r*0.5*sin(ph));}
 vec2 fish(vec3 d,float cx){float th=acos(clamp(d.z,-1.0,1.0)),r=th/(lens*0.5),ph=atan(d.y,d.x);return vec2(cx+r*0.25*cos(ph),0.5-r*0.5*sin(ph));}
 void main(){vec3 d;
  if(pano>0.5){float lo=(uv.x-0.5)*2.0*PI+yaw,la=(uv.y-0.5)*PI;d=vec3(sin(lo)*cos(la),sin(la),cos(lo)*cos(la));}
@@ -1657,6 +1676,8 @@ void main(){vec3 d;
   float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);
   float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);}
  if(kind<0.5){gl_FragColor=texture2D(t,vec2(atan(d.x,d.z)/(2.0*PI)+0.5,0.5-asin(clamp(d.y,-1.0,1.0))/PI));return;}
+ vec3 e=vec3(-d.x,d.y,-d.z);float wf=clamp((d.z+0.06)/0.12,0.0,1.0);
+ if(kind>1.5){vec4 a=texture2D(t,one(d)),c=texture2D(t2,one(e)),a2=texture2D(t2,one(d)),c2=texture2D(t,one(e));gl_FragColor=sw>0.5?mix(c2,a2,wf):mix(c,a,wf);return;}
  float fc=sw>0.5?0.25:0.75;vec4 f=texture2D(t,fish(d,fc)),b=texture2D(t,fish(vec3(-d.x,d.y,-d.z),1.0-fc));
  gl_FragColor=mix(b,f,clamp((d.z+0.06)/0.12,0.0,1.0));}`;
 class Sph{
@@ -1667,24 +1688,25 @@ class Sph{
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){this.bad=true;return}gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
     const a=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+    this.tx=[0,1].map(i=>{gl.activeTexture(gl.TEXTURE0+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t});
+    gl.uniform1i(gl.getUniformLocation(pr,'t'),0);gl.uniform1i(gl.getUniformLocation(pr,'t2'),1);
     this.u={};for(const k of ['yaw','pitch','fov','asp','pano','kind','lens','sw'])this.u[k]=gl.getUniformLocation(pr,k)}
-  upload(v){try{this.gl.texImage2D(this.gl.TEXTURE_2D,0,this.gl.RGB,this.gl.RGB,this.gl.UNSIGNED_BYTE,v);return true}catch(e){return false}}
+  upload(v,i=0){const gl=this.gl;try{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,this.tx[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);return true}catch(e){return false}}
   draw(view,kind,w,h){const gl=this.gl,cv=this.cv;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);const u=this.u,r=Math.PI/180;
     gl.uniform1f(u.yaw,(view.yaw||0)*r);gl.uniform1f(u.pitch,(view.pitch||0)*r);gl.uniform1f(u.fov,(view.fov||90)*r);gl.uniform1f(u.asp,w/h);gl.uniform1f(u.pano,view.all?1:0);
-    gl.uniform1f(u.kind,kind==='dfe'?1:0);gl.uniform1f(u.lens,(view.lens||200)*r);gl.uniform1f(u.sw,view.swap?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
+    gl.uniform1f(u.kind,kind==='dual'?2:kind==='dfe'?1:0);gl.uniform1f(u.lens,(view.lens||200)*r);gl.uniform1f(u.sw,view.swap?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
 // what a clip is: 'equi' / 'dfe' (360, shown as 360 at once), 'maybe' (2:1 without marks: the 360 button is offered),
 // 'dual' (Insta360 with the two lenses in two video tracks: a browser plays only the first), or null
 function sphKind(seg){const m=seg&&seg.meta;if(!m)return null;const insv=/\.insv$/i.test(seg.name||'');
-  if(insv&&(m.vtracks||0)>=2)return 'dual';
+  if(insv&&(m.vtracks||0)>=2)return m.v2&&window.VideoDecoder?'dual':'dual-x';
   if(m.proj==='equi')return 'equi';if(m.proj)return null;
   const r=m.w&&m.h?m.w/m.h:0;if(Math.abs(r-2)<0.02)return insv?'dfe':'maybe';return null}
 function sphView(k){const c=chCfg(k);if(!c.view)c.view={yaw:0,pitch:0,fov:100};return c.view}
-function sphOn(p){const k=sphKind(p.cur),c=chCfg(p.key);return !!k&&k!=='dual'&&(c.s360===true||(c.s360==null&&k!=='maybe'))}
-function sphSync(p){if(!p)return;const k=sphKind(p.cur),on=sphOn(p),t=p.tile;t.classList.toggle('can360',!!k&&k!=='dual');t.classList.toggle('is360',on);
+function sphOn(p){const k=sphKind(p.cur),c=chCfg(p.key);if(k==='dual'&&p.l2&&p.l2.seg===p.cur&&p.l2.err)return false;return !!k&&k!=='dual-x'&&(c.s360===true||(c.s360==null&&k!=='maybe'))}
+function sphSync(p){if(!p)return;const k=sphKind(p.cur),on=sphOn(p),t=p.tile;t.classList.toggle('can360',!!k&&k!=='dual-x'&&!(k==='dual'&&p.l2&&p.l2.err));t.classList.toggle('is360',on);
   const b=$('.tb[data-act=s360]',t);if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
   const v=sphView(p.key),cur=v.all?'all':(Object.entries(SPH_YAW).find(([,y])=>Math.abs(((v.yaw-y)%360+540)%360-180)<1)||[])[0];
-  $$('.sphbar [data-v]',t).forEach(x=>x.classList.toggle('on',x.dataset.v==='swap'?!!v.swap:x.dataset.v===cur));t.classList.toggle('dfe',k==='dfe');
+  $$('.sphbar [data-v]',t).forEach(x=>x.classList.toggle('on',x.dataset.v==='swap'?!!v.swap:x.dataset.v===cur));t.classList.toggle('dfe',k==='dfe'||k==='dual');
   if(on&&!p.sph){p.sph=new Sph($('.tin',t));if(p.sph.bad){p.sph.cv.remove();p.sph=null;t.classList.remove('is360');p.msg('This browser cannot show 360° video (WebGL is off).');return}sphBind(p)}
   if(p.sph)p.sph.cv.hidden=!on;p.sphKey=null}
 function sphPreset(id,k){const v=sphView(id);if(k==='swap')v.swap=!v.swap;else if(k==='all')v.all=true;else{v.all=false;v.yaw=SPH_YAW[k];v.pitch=0}save();const p=P.get(id);if(p){p.sphKey=null;sphSync(p)}}
@@ -1696,12 +1718,45 @@ function sphBind(p){const cv=p.sph.cv;
   cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const v=sphView(p.key);if(v.all)return;v.fov=clamp(v.fov*Math.exp(e.deltaY*0.001),30,140);p.sphKey=null;clearTimeout(p._fovT);p._fovT=setTimeout(save,400)},{passive:false})}
 // draw the view when the frame, the view or the size changed
 function sphFrame(p){if(!p.sph||p.sph.cv.hidden)return;const v=p.shown;if(!v||v.readyState<2||!v.videoWidth)return;
+  const kind=sphKind(p.cur);let f2=null;
+  if(kind==='dual'){const l=lens2For(p),mt=v.currentTime;l.pump(mt);f2=l.frameAt(mt);if(!f2)return;p.l2f=f2}
   const cv=p.sph.cv,dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr)),vw=sphView(p.key);
-  const fk=v.currentTime+'|'+v.src,key=fk+'|'+vw.yaw+'|'+vw.pitch+'|'+vw.fov+'|'+!!vw.all+'|'+!!vw.swap+'|'+w+'x'+h;if(key===p.sphKey)return;
-  if(fk!==p.sphFk){if(!p.sph.upload(v))return;p.sphFk=fk}p.sphKey=key;const k=sphKind(p.cur);p.sph.draw(vw,k==='dfe'?'dfe':'equi',w,h)}
+  const fk=v.currentTime+'|'+v.src,key=fk+'|'+(f2?f2.timestamp:'')+'|'+vw.yaw+'|'+vw.pitch+'|'+vw.fov+'|'+!!vw.all+'|'+!!vw.swap+'|'+w+'x'+h;if(key===p.sphKey)return;
+  if(fk!==p.sphFk){if(!p.sph.upload(v))return;p.sphFk=fk}if(f2&&f2.timestamp!==p.sphF2){if(!p.sph.upload(f2,1))return;p.sphF2=f2.timestamp}
+  p.sphKey=key;p.sph.draw(vw,kind==='dfe'||kind==='dual'?kind:'equi',w,h)}
 // a picture of what the camera shows: the 360 view as seen, or the video frame (mirror and flip applied)
+class Lens2{
+  constructor(seg){this.seg=seg;const t=this.t=seg.meta.v2;this.fr=[];this.next=-1;this.base=0;this.busy=false;this.err=null;this.ok=null;
+    this.cfg={codec:t.codec,description:t.desc,codedWidth:t.w,codedHeight:t.h,optimizeForLatency:true};
+    this.po=Array.from({length:t.n},(_,i)=>i).sort((a,b)=>t.pts[a]-t.pts[b]);this.fps=t.n>1?(t.n-1)/Math.max(1e-3,t.pts[this.po[t.n-1]]-t.pts[this.po[0]]):30;
+    VideoDecoder.isConfigSupported(this.cfg).then(r=>{this.ok=!!(r&&r.supported);if(this.ok)this.mk();else this.fail('the codec '+t.codec+' is not supported')},e=>this.fail(String(e)))}
+  fail(m){if(this.err)return;this.err=m||'decode error';if(this.onerr)this.onerr()}
+  mk(){this.dec=new VideoDecoder({output:f=>{this.fr.push(f);while(this.fr.length>10)this.fr.shift().close();if(this.onframe)this.onframe()},error:e=>this.fail(String(e&&e.message||e))});this.dec.configure(this.cfg)}
+  drop(){for(const f of this.fr)if(f!==this.shownF)f.close();this.fr=this.fr.filter(f=>f===this.shownF)}
+  close(){this.drop();if(this.shownF){this.shownF.close();this.shownF=null}this.fr=[];this.closed=true;try{if(this.dec&&this.dec.state!=='closed')this.dec.close()}catch(e){}}
+  // the sample (in decode order) that is on screen at media time mt
+  idx(mt){const t=this.t,po=this.po;let lo=0,hi=po.length-1,r=po[0];while(lo<=hi){const m=(lo+hi)>>1;if(t.pts[po[m]]<=mt+1e-4){r=po[m];lo=m+1}else hi=m-1}return r}
+  frameAt(mt){const us=mt*1e6+2000;let best=null;for(const f of this.fr)if(f.timestamp<=us&&(!best||f.timestamp>best.timestamp))best=f;
+    if(best){const keep=[];for(const f of this.fr){if(f.timestamp<best.timestamp&&f!==this.shownF)f.close();else keep.push(f)}this.fr=keep;if(this.shownF&&this.shownF!==best&&!keep.includes(this.shownF))this.shownF.close();this.shownF=best}return best}
+  async pump(mt){if(!this.ok||this.err||this.busy||!this.dec||this.closed)return;const t=this.t,want=this.idx(mt);
+    const lo=this.fr.length?this.fr[0].timestamp:Infinity;
+    // start again at the key frame before the wanted frame when it is behind what was given to the decoder, or far ahead
+    const idle=this.dec.decodeQueueSize===0&&performance.now()-(this.fedAt||0)>300;
+    if(this.next<0||want<this.base||(want<this.next&&mt*1e6+2000<lo&&(this.fr.length||idle))||want>this.next+this.fps*2){let k=want;while(k>0&&!t.key[k])k--;
+      try{this.dec.reset();this.dec.configure(this.cfg)}catch(e){this.fail(String(e));return}this.drop();this.next=this.base=k}
+    const end=Math.min(t.n,want+6);if(this.next>=end||this.dec.decodeQueueSize>4||this.fr.length>6)return;
+    this.busy=true;const job=this.base;
+    try{const i0=this.next;let i1=i0+1;while(i1<end&&i1-i0<8&&t.off[i1]-(t.off[i1-1]+t.size[i1-1])<262144&&t.off[i1]>=t.off[i1-1])i1++;
+      const a=t.off[i0],buf=await rd(this.seg.file,a,t.off[i1-1]+t.size[i1-1]-a);
+      if(this.closed||job!==this.base||this.next!==i0)return;
+      for(let i=i0;i<i1;i++)this.dec.decode(new EncodedVideoChunk({type:t.key[i]?'key':'delta',timestamp:Math.round(t.pts[i]*1e6),data:buf.subarray(t.off[i]-a,t.off[i]-a+t.size[i])}));
+      this.next=i1;this.fedAt=performance.now()}
+    catch(e){this.fail(String(e&&e.message||e))}finally{this.busy=false}}}
+function lens2For(p){if(p.l2&&p.l2.seg===p.cur)return p.l2;if(p.l2)p.l2.close();const l=p.l2=new Lens2(p.cur);l.onframe=()=>{p.sphKey=null};
+  l.onerr=()=>{if(l!==p.l2)return;sphSync(p);if(!S.l2warn){S.l2warn=true;banner('This computer cannot decode the second lens of these Insta360 files ('+escHtml(l.err)+'), so DashLens shows one lens. For the full 360° view, export the clips from Insta360 Studio as <b>360° video (MP4)</b>.')}};return l}
 let SPHC=null;
-function sphCapture(p,w,h){if(!SPHC)SPHC=new Sph(null,true);if(SPHC.bad||!SPHC.upload(p.shown))return null;const k=sphKind(p.cur);SPHC.draw(sphView(p.key),k==='dfe'?'dfe':'equi',w,h);return SPHC.cv}
+function sphCapture(p,w,h){if(!SPHC)SPHC=new Sph(null,true);if(SPHC.bad||!SPHC.upload(p.shown))return null;const k=sphKind(p.cur);
+  if(k==='dual'){if(!p.l2f||p.l2f.format==null||!SPHC.upload(p.l2f,1))return null}SPHC.draw(sphView(p.key),k==='dfe'||k==='dual'?k:'equi',w,h);return SPHC.cv}
 function camCanvas(p,k,maxW){const v=p&&p.shown;if(!v||v.readyState<2||!v.videoWidth)return null;const c=document.createElement('canvas'),g=c.getContext('2d');
   if(p.sph&&sphOn(p)){const w=Math.round(Math.min(maxW,1920)),h=Math.round(w*9/16),sc=sphCapture(p,w,h);if(sc){c.width=w;c.height=h;g.drawImage(sc,0,0);return c}}
   const s=Math.min(1,maxW/v.videoWidth);c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);const cf=chCfg(k);

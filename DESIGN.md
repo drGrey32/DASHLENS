@@ -219,8 +219,10 @@ The timeline is the centre of the product.
   video without a mark gets the 360 button, but stays flat until the user turns it on. Two round lens pictures side by
   side are joined with a standard lens model; "Swap lenses" fixes a file whose lenses are the other way round.
   Snapshots, pins, the incident summary and the evidence video use the view as seen (16:9), not the flat picture.
-  Insta360 files that keep each lens in its own video track (5.7K and higher on X4, X5, X4 Air) show one lens, with a
-  banner that says why and how to get a 360 MP4 from Insta360 Studio.
+  Insta360 files that keep each lens in its own video track (5.7K and higher on X4, X5, X4 Air, X6): the browser plays
+  the first track (with the sound and the timing), and DashLens decodes the second track with WebCodecs, frame by frame
+  in step with the first. Where the browser cannot decode it, the camera shows one lens, with a banner that says why
+  and how to get a 360 MP4 from Insta360 Studio.
 - **Warnings** use an icon and words, never an amber or orange colour, because orange is the accent.
 
 ## 9. Privacy and trust
