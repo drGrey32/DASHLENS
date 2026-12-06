@@ -342,6 +342,8 @@ body.vidonly.idle #vbar{opacity:0;pointer-events:none}
 #vbProg{position:relative;width:280px;height:20px;cursor:pointer;touch-action:none}
 #vbProg::before{content:'';position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line2)}
 #vbProg i{position:absolute;left:0;top:9px;height:2px;width:100%;background:var(--acc);transform-origin:left;transform:scaleX(0)}
+#osd{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:60;padding:8px 16px;border-radius:var(--r3);background:#000000c8;color:#fff;font:600 16px/1.3 var(--sans);pointer-events:none;opacity:0;transition:opacity .2s}
+#osd.show{opacity:1;transition:none}body.vidonly #osd{top:48px}
 #allHid{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);margin:0;color:var(--muted);font-size:var(--fs-body)}#allHid[hidden]{display:none}
 #sumCard .sh{display:flex;align-items:center;gap:8px}#sumCard .sh b{flex:1;font-size:var(--fs-section)}
 #sumCard ul{margin:8px 0 0;padding:0;list-style:none;line-height:1.6}
@@ -403,7 +405,7 @@ body.vidonly.idle #vbar{opacity:0;pointer-events:none}
   <header id="top">
     <div class="grp left">
       <div class="brand" aria-label="DashLens"><b>DASH</b><span>LENS</span></div>
-      <button class="btn primary" id="bOpen" title="Open a dashcam folder (all subfolders are scanned)"></button>
+      <button class="btn primary" id="bOpen" title="Open a dashcam folder, all subfolders are scanned (Ctrl + O)"></button>
       <button class="btn" id="bAdd" title="Open one or more video files"></button>
       <select class="btn hideS" id="tripSel" title="Jump to a drive"><option>No footage loaded</option></select>
     </div>
@@ -414,7 +416,7 @@ body.vidonly.idle #vbar{opacity:0;pointer-events:none}
       <div class="hg" id="hG" hidden><small>G-force</small><span id="hGv">—</span></div>
     </div>
     <div class="grp right">
-      <button class="btn" id="bEvd" title="Save a clip, the original files and an incident summary"><span class="lg">Save evidence</span><span class="sm">Evidence</span></button>
+      <button class="btn" id="bEvd" title="Save a clip, the original files and an incident summary (Ctrl + S)"><span class="lg">Save evidence</span><span class="sm">Evidence</span></button>
       <div id="prog" role="button" tabindex="0" title="Show loading details"><span class="spin" style="width:11px;height:11px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--text);animation:spin .8s linear infinite"></span><span id="progT"></span><div class="bar"><i id="progB"></i></div></div>
       <button class="btn" id="bTiles" aria-haspopup="true" aria-expanded="false" title="Edit the layout: presets, which views show, undo and reset"><span class="lg">Edit layout</span><span class="sm">Layout</span></button>
       <button class="btn ib" id="bSet" title="Settings & diagnostics"></button>
@@ -432,7 +434,7 @@ body.vidonly.idle #vbar{opacity:0;pointer-events:none}
     <div id="vbar" role="toolbar" aria-label="Videos only"><button class="btn ib" id="vbPlay" aria-label="Play or pause (Space)" title="Play or pause (Space)"></button><span id="vbTime"></span><div id="vbProg" aria-hidden="true"><i></i></div><button class="btn" id="vbHud" aria-pressed="true" title="Show the time and speed on the video">Time and speed</button><button class="btn" id="vbExit" title="Back to the full app (Esc)">Exit</button></div>
     <div id="tips" role="dialog" aria-label="Quick tips"><h4>Quick tips</h4><ul>
       <li><b>Drag the timeline</b> to move through every camera at once. <b>Ctrl + wheel</b> zooms it.</li>
-      <li><b>Space</b> plays and pauses; <b>← →</b> step one frame; <b>E</b> goes to the next event.</li>
+      <li><b>Space</b> or <b>K</b> plays and pauses; <b>← →</b> move 5 s, <b>J L</b> 10 s; <b>, .</b> step one frame; <b>E</b> goes to the next event.</li>
       <li><b>Scroll on a video</b> to zoom in; <b>double-click</b> a camera to make it the main camera.</li>
       <li>Hover a camera for mirror, flip, snapshot and <b>ⓘ clip details</b>. Press <b>?</b> for all shortcuts.</li></ul>
       <button class="btn primary" id="bTipsX">Got it</button></div>
@@ -457,16 +459,16 @@ body.vidonly.idle #vbar{opacity:0;pointer-events:none}
       <div id="legend" aria-label="Timeline key"><span data-k="normal"><i class="sw sw-drive"></i>Driving</span><span data-k="parking"><i class="sw sw-park"></i>Parking</span><span data-k="event"><i class="sw sw-event"></i>Event</span><span data-k="mark"><i class="evmark"></i>Firm or hard moment</span><span data-k="speed"><i class="sw sw-speed"></i>Speed</span><span data-k="gap"><i class="sw hatch"></i>No recording</span><span id="pinKey" hidden><i class="pinmark" aria-hidden="true">1</i>Your pins (numbered)</span></div></div>
     <div id="ctrl" role="toolbar" aria-label="Playback">
       <button class="btn ib" id="bPrevF" title="Previous clip (PgUp)"></button>
-      <button class="btn ib big" id="bBack" title="Back 10 seconds (Shift + ←)"></button>
+      <button class="btn ib big" id="bBack" title="Back 10 seconds (J)"></button>
       <button class="btn ib" id="bPlay" title="Play / pause (Space)"></button>
-      <button class="btn ib big" id="bFwd" title="Forward 10 seconds (Shift + →)"></button>
+      <button class="btn ib big" id="bFwd" title="Forward 10 seconds (L)"></button>
       <button class="btn ib" id="bNextF" title="Next clip (PgDn)"></button>
       <div class="vsep"></div>
       <div class="evnav" id="evNav"><button class="btn tx" id="bPrevE" title="Previous event (Shift+E)"></button><button class="btn tx" id="bEvents" title="List of events"></button><button class="btn tx" id="bNextE" title="Next event (E)"></button><button class="btn tx" id="bPin" title="Pin this moment (P)">Pin</button></div>
       <div class="vsep"></div>
-      <button class="btn ib" id="bFrB" title="Back one frame (←)"></button>
-      <button class="btn ib" id="bFrF" title="Forward one frame (→)"></button>
-      <select class="btn" id="rateSel" title="Playback speed (J slower, L faster)" aria-label="Playback speed"></select>
+      <button class="btn ib" id="bFrB" title="Back one frame (, or Shift + ←)"></button>
+      <button class="btn ib" id="bFrF" title="Forward one frame (. or Shift + →)"></button>
+      <select class="btn" id="rateSel" title="Playback speed (&lt; slower, &gt; faster)" aria-label="Playback speed"></select>
       <div class="vsep"></div>
       <select class="btn" id="audSel" title="Audio comes from this camera" aria-label="Audio comes from this camera"></select>
       <div id="tInfo"></div>
@@ -477,7 +479,7 @@ body.vidonly.idle #vbar{opacity:0;pointer-events:none}
       <button class="btn ib" id="bZi" title="Zoom the timeline in (=, or Ctrl + wheel)"></button>
       <div class="vsep"></div>
       <button class="btn ib" id="bMute" title="Mute (M)"></button>
-      <input type="range" id="vol" min="0" max="1" step="0.05" title="Volume" aria-label="Volume">
+      <input type="range" id="vol" min="0" max="1" step="0.05" title="Volume (↑ ↓)" aria-label="Volume">
     </div>
   </footer>
 </div>
@@ -599,21 +601,26 @@ body.vidonly.idle #vbar{opacity:0;pointer-events:none}
   <input type="search" id="keyQ" class="keyq" placeholder="Search, for example: zoom, event, frame" aria-label="Search the shortcuts">
   <div class="keys" id="keyList">
     <h3>Playback</h3>
-    <kbd>Space</kbd><span>Play / pause (K does the same)</span>
-    <kbd>J  L</kbd><span>Slower / faster (L also starts playback; [ and ] do the same)</span>
+    <kbd>Space</kbd><span>Play / pause (K and the keyboard's play/pause key do the same)</span>
+    <kbd>&lt;  &gt;</kbd><span>Slower / faster ([ and ] do the same)</span>
+    <kbd>↑ ↓</kbd><span>Volume up / down</span>
     <kbd>M</kbd><span>Mute</span>
     <h3>Navigation</h3>
-    <kbd>← →</kbd><span>One frame back / forward (also , and .)</span>
-    <kbd>Shift + ← →</kbd><span>10 seconds back / forward (the same as the ↺ 10 and ↻ 10 buttons)</span>
+    <kbd>← →</kbd><span>5 seconds back / forward</span>
+    <kbd>J  L</kbd><span>10 seconds back / forward (the same as the ↺ 10 and ↻ 10 buttons)</span>
+    <kbd>,  .</kbd><span>One frame back / forward (Shift + ← → do the same)</span>
     <kbd>PgUp  PgDn</kbd><span>Previous / next clip</span>
     <kbd>Home  End</kbd><span>Start / end of the current drive</span>
-    <kbd>=  −</kbd><span>Zoom the timeline in / out (Shift + Z: show all)</span>
+    <kbd>=  −</kbd><span>Zoom the timeline in / out (Shift + Z or \: show all)</span>
     <kbd>Shift + drag</kbd><span>On the timeline: select a clip range</span>
     <h3>Events and evidence</h3>
     <kbd>E</kbd><span>Next event (Shift + E: previous event)</span>
     <kbd>I  O</kbd><span>Set the start / end of the clip for Save evidence (Shift + I / O: go there)</span>
     <kbd>P</kbd><span>Pin this moment. Numbered pins show on the timeline, on the map and in the events list</span>
     <kbd>S</kbd><span>Snapshot of the main camera</span>
+    <kbd>Ctrl + S</kbd><span>Save evidence</span>
+    <h3>Files</h3>
+    <kbd>Ctrl + O</kbd><span>Open a dashcam folder</span>
     <h3>View</h3>
     <kbd>1 – 9</kbd><span>Make that camera the main camera (press again, or 0, for all equal)</span>
     <kbd>Ctrl + Z</kbd><span>Undo the last layout change</span>
@@ -636,7 +643,7 @@ body.vidonly.idle #vbar{opacity:0;pointer-events:none}
   <div style="text-align:right;margin-top:12px"><button class="btn" id="bHelpX">Close</button></div>
 </div></div>
 
-<div id="toast" role="status" aria-live="polite"></div><div id="tip" role="tooltip" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div><div id="osd" aria-hidden="true"></div><div id="tip" role="tooltip" hidden></div>
 <input type="file" id="inDir" webkitdirectory multiple hidden>
 <input type="file" id="inFiles" multiple hidden accept="video/*,.mp4,.mov,.nmea,.gps,.gpx,.3gf,.txt,.log">
 
@@ -731,7 +738,7 @@ const chLabel=k=>{const c=chCfg(k);if(c.label)return /^[A-D]$/.test(k)?`${c.labe
 /* =====================================================================
    Library model
    ===================================================================== */
-const VERSION='1.6.9';   // semantic version: major.minor.patch, bumped with every release
+const VERSION='1.7.0';   // semantic version: major.minor.patch, bumped with every release
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const HEVC_OK=(()=>{try{const v=document.createElement('video');return !!(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')||v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'))}catch(e){return false}})();
 const VIDEO_EXT=/\.(mp4|mov|m4v|mkv|webm|ts|avi|mts)$/i, SIDE_EXT=/\.(nmea|gps|gpx|3gf|txt|log)$/i;
@@ -2629,10 +2636,10 @@ function bindToolbar(){const c=$('#ctrl');tbFocus(tbItems()[0]||null);
       if(e.shiftKey){e.preventDefault();const v=$('#vol');v.value=clamp(+v.value+((e.key==='ArrowLeft'||e.key==='ArrowDown')?-0.25:0.25),0,1);v.dispatchEvent(new Event('input'))}return}
     let j=-1;if(e.key==='ArrowRight')j=(i+1)%it.length;else if(e.key==='ArrowLeft')j=(i-1+it.length)%it.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=it.length-1;
     if(j>=0){e.preventDefault();e.stopPropagation();tbFocus(it[j],true)}},true);
-  // after a pointer click, give the keys back to the player, so ← and → step frames again
+  // after a pointer click, give the keys back to the player, so ← and → move through the video again
   c.addEventListener('pointerup',e=>{const b=e.target.closest('button');if(b&&e.pointerType!=='')setTimeout(()=>{if(document.activeElement===b)b.blur()},0)});
   // volume: value in the tooltip, filled part of the track
-  const v=$('#vol'),show=()=>{const p=Math.round(+v.value*100);v.style.setProperty('--v',p+'%');v.setAttribute('aria-valuetext',p+' %');v.dataset.tip=`Volume ${p} %`};v.addEventListener('input',show);show()}
+  const v=$('#vol'),show=()=>{const p=Math.round(+v.value*100);v.style.setProperty('--v',p+'%');v.setAttribute('aria-valuetext',p+' %');v.dataset.tip=`Volume ${p} % (↑ ↓)`};v.addEventListener('input',show);show()}
 /* ---- tooltips: 400 ms on hover, at once after another one or on keyboard focus; Esc, blur and leaving hide them ---- */
 const TIP={el:null,t:0,hideT:0,lastHide:0,target:null};
 function tipText(e){if(e.hasAttribute('title')){const t=e.getAttribute('title');e.removeAttribute('title');if(t){e.dataset.tip=t;if(!e.getAttribute('aria-label')&&!e.textContent.trim())e.setAttribute('aria-label',t.replace(/\s*\(([^)]*)\)\s*$/,''))}}return e.dataset.tip||''}
@@ -2760,7 +2767,8 @@ $('#bSet').innerHTML=IC.gear;$('#bHelp').innerHTML=IC.help;$('#bFs').innerHTML=I
     for(let i=0;i<kids.length;i++){const e=kids[i];if(e.tagName==='H3'){if(head)head.hidden=!hn;head=e;hn=0;continue}if(e.tagName==='KBD'){const sp=kids[i+1],hit=!q||(e.textContent+' '+sp.textContent).toLowerCase().includes(q);e.hidden=sp.hidden=!hit;if(hit){n++;hn++}i++}}
     if(head)head.hidden=!hn;$('#keyNone').hidden=n>0};$('#bHelpX').onclick=()=>$('#helpModal').classList.remove('show');
   $('#helpModal').onclick=e=>{if(e.target.id==='helpModal')e.target.classList.remove('show')};
-  $('#bFs').onclick=toggleFs;bindVo();
+  $('#bFs').onclick=toggleFs;bindVo();bindMediaKeys();
+  if(MAC)for(const e of document.querySelectorAll('#keyList kbd,[title*="Ctrl + "],[data-tip*="Ctrl + "]')){if(e.tagName==='KBD')e.textContent=e.textContent.replace('Ctrl + ','⌘ ');if(e.title)e.title=e.title.replace('Ctrl + ','⌘ ');if(e.dataset.tip)e.dataset.tip=e.dataset.tip.replace('Ctrl + ','⌘ ')}
   const st=$('#stage');st.addEventListener('pointerdown',stagePointerDown);st.addEventListener('wheel',stageWheel,{passive:false});
   st.addEventListener('click',e=>{const b=e.target.closest('.tb[data-act]');if(!b)return;e.stopPropagation();tileAction(b.closest('.tile').dataset.id,b.dataset.act)});
   st.addEventListener('dblclick',e=>{if(e.target.closest('.split')){splitReset(e);return}const t=e.target.closest('.tile.vid');if(!t||e.target.closest('.tbar'))return;toggleFocus(t.dataset.id)});
@@ -2804,27 +2812,43 @@ function bindVo(){
   pr.addEventListener('pointerdown',e=>{if(e.button)return;drag=true;pr.setPointerCapture(e.pointerId);go(e)});
   pr.addEventListener('pointermove',e=>{if(drag)go(e)});
   for(const ev of ['pointerup','pointercancel'])pr.addEventListener(ev,()=>{drag=false})}
+let osdT;function osd(t){const o=$('#osd');o.textContent=t;o.classList.add('show');clearTimeout(osdT);osdT=setTimeout(()=>o.classList.remove('show'),800)}
+function volBy(d){const v=$('#vol');v.value=clamp(Math.round((+v.value+d)*20)/20,0,1);v.dispatchEvent(new Event('input'));osd(`Volume ${Math.round(+v.value*100)} %`)}
+const MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
+/* play/pause, next and previous from the keyboard's media keys, headphones and the system media controls */
+function bindMediaKeys(){if(!('mediaSession' in navigator))return;const set=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+  set('play',()=>{if(!S.playing&&L.segs.length)play()});set('pause',()=>{if(S.playing)pause()});
+  set('seekbackward',d=>seekRel(-1000*((d&&d.seekOffset)||10)));set('seekforward',d=>seekRel(1000*((d&&d.seekOffset)||10)));
+  set('previoustrack',()=>evJump(-1));set('nexttrack',()=>evJump(1))}
 function toggleFs(){if(isVo()){setVidOnly(false);if(document.fullscreenElement)return}
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>showMsg('Fullscreen is not allowed here',IN_FRAME?'DashLens is shown inside another page, and that page blocks fullscreen. Open DashLens in its own browser tab, then press F.':'The browser blocked fullscreen. Click on the page once, then press F again, or use the browser\'s own fullscreen command (F11).'))}
 function onKey(e){
   const tg=e.target;if(e.key==='Escape'&&tg&&tg.id==='keyQ'&&tg.value){tg.value='';tg.dispatchEvent(new Event('input',{bubbles:true}));e.preventDefault();return}
   if(tg&&(tg.tagName==='INPUT'&&tg.type!=='range'&&tg.type!=='checkbox'||tg.tagName==='TEXTAREA')&&e.key!=='Escape')return;
   if(tg&&tg.tagName==='SELECT'&&e.key!=='Escape')return;
+  // a slider, a list or a menu keeps its own arrow keys
+  if(/^(Arrow|Page|Home|End)/.test(e.key)&&tg&&tg.closest&&(tg.type==='range'||tg.closest('.drawer,.modal,.menu,#evRows,[role=listbox],[role=menu]')))return;
+  // Ctrl (⌘ on a Mac) + S and O do what they do in other apps: save and open
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='s'||e.key==='S'||e.key==='o'||e.key==='O')){e.preventDefault();
+    if(e.key==='o'||e.key==='O')$('#bOpen').click();else if(L.segs.length)openEvd();else toast('Open your footage first.');return}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='z'||e.key==='Z')&&!e.shiftKey&&LH.length){e.preventDefault();layUndo();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key;let h=true;
-  const rate=d=>{const i=RATES.indexOf(S.set.rate);setRate(RATES[clamp((i<0?RATES.indexOf(1):i)+d,0,RATES.length-1)])};
+  const rate=d=>{const i=RATES.indexOf(S.set.rate);setRate(RATES[clamp((i<0?RATES.indexOf(1):i)+d,0,RATES.length-1)]);osd(`Speed ${S.set.rate}×`)};
+  // the same keys as YouTube; [ ] for speed as in VLC; I O, Shift + Z and \ as in video editors
   if(k===' '||k==='k'||k==='K')togglePlay();
-  else if(k==='ArrowRight'){if(e.shiftKey)seekRel(10000);else step(1)}else if(k==='ArrowLeft'){if(e.shiftKey)seekRel(-10000);else step(-1)}
-  else if(k==='l'||k==='L'){if(!S.playing)play();else rate(1)}else if(k==='j'||k==='J')rate(-1);
+  else if(k==='ArrowRight'){if(e.shiftKey)step(1);else seekRel(5000)}else if(k==='ArrowLeft'){if(e.shiftKey)step(-1);else seekRel(-5000)}
+  else if(k==='l'||k==='L')seekRel(10000);else if(k==='j'||k==='J')seekRel(-10000);
   else if(k==='.')step(1);else if(k===',')step(-1);
-  else if(k===']')rate(1);else if(k==='[')rate(-1);
+  else if(k==='>'||k===']')rate(1);else if(k==='<'||k==='[')rate(-1);
+  else if(k==='ArrowUp')volBy(0.05);else if(k==='ArrowDown')volBy(-0.05);
+  else if(k==='\\')fitView(false);
   else if(k==='e'||k==='E')evJump(e.shiftKey?-1:1);
   else if(k==='i'||k==='I'){if(e.shiftKey){if(EX.inT!=null)seekTo(EX.inT)}else setInOut('in')}else if(k==='o'||k==='O'){if(e.shiftKey){if(EX.outT!=null)seekTo(EX.outT)}else setInOut('out')}
   else if(k==='z'||k==='Z'){if(e.shiftKey)fitView(false);else h=false}else if(k==='='||k==='+')zoomView(0.625);else if(k==='-'||k==='_')zoomView(1.6);
   else if(k==='PageDown')fileJump(1);else if(k==='PageUp')fileJump(-1);
   else if(k==='Home'){const i=spanIdx(S.T);if(i>=0)seekTo(L.spans[i].s)}else if(k==='End'){const i=spanIdx(S.T);if(i>=0)seekTo(L.spans[i].e-2000)}
-  else if(k==='m'||k==='M')$('#bMute').click();else if(k==='f'||k==='F'){if(e.shiftKey)toggleVo();else toggleFs()}
+  else if(k==='m'||k==='M'){$('#bMute').click();osd(S.set.muted?'Muted':`Volume ${Math.round(S.set.vol*100)} %`)}else if(k==='f'||k==='F'){if(e.shiftKey)toggleVo();else toggleFs()}
   else if(k==='c'||k==='C')mapFollow();
   else if(k==='p'||k==='P')addPin();
   else if(k==='s'||k==='S')snapshot(mainCam());

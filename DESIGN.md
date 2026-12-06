@@ -125,10 +125,18 @@ The timeline is the centre of the product.
 ## 7. Keyboard and accessibility
 
 - **Every control works with the keyboard**, in a logical focus order, with a visible focus ring [WCAG 2.1.1, 2.4.7].
-- **Player shortcuts:** Space (play/pause), ← and → (one frame), Shift + ← → (10 s, the same as the ↺ 10 and ↻ 10 buttons), J K L (speed), I and O (clip
-  start and end; Shift + I / O goes there), = and − (timeline zoom; Shift + Z shows all), E (next event), number keys
-  (cameras), P (pin this moment), and "?" for a list of all shortcuts. Every shortcut action is also a visible
-  control [INT-1], and its key is in the control's tooltip [R].
+- **Shortcuts people already know** [R]. Use the keys of the apps people use most, so that nothing new must be
+  learned: YouTube first, then VLC, then video editors. Space or K (play/pause), ← → (5 s), J L (10 s, the same as the
+  ↺ 10 and ↻ 10 buttons), , . (one frame; Shift + ← → do the same), < > and [ ] (speed), ↑ ↓ (volume), M (mute),
+  F (full screen), Home End, I and O (clip start and end; Shift + I / O goes there), = and − (timeline zoom; Shift + Z
+  or \ shows all), Ctrl + S (Save evidence), Ctrl + O (open a folder), Ctrl + Z (undo a layout change), and the
+  keyboard's media keys. On a Mac, ⌘ replaces Ctrl. App keys: E (next event), P (pin), S (snapshot), C (follow the
+  car), "?" (all shortcuts). The number keys 1–9 choose the main camera, as in multi-camera video editors (not a
+  jump to 10–90 %, as on YouTube): to choose a camera is more frequent here.
+- **A key that changes something you cannot see shows a short note** (volume, speed, mute) for 0.8 s, as video
+  players do.
+- **A slider, list or menu keeps its own arrow keys**; the player keys do not act there. Every shortcut action is
+  also a visible control [INT-1], and its key is in the control's tooltip [R].
 - **Icon buttons have names** [INT-25]: an `aria-label` on each, and a visible label where there is space.
 - **Text size** [TEXT-2]: at least 12 px for all text that the user must read (file names, chart labels, legends).
   The layout still works at 200 % browser zoom.
