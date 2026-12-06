@@ -212,6 +212,15 @@ The timeline is the centre of the product.
   icon-only buttons.
 - **Camera feeds:** each feed shows only its camera name (Front, Rear …), never the file name; the file name is in the
   ⓘ panel. The main camera has no highlight. Keys 1–9 select a camera; 0 shows the grid.
+- **360° video** (Insta360 and other 360 cameras): a 360 clip shows a normal view, not the flat sphere. Drag to
+  look around, scroll to zoom (field of view 30–140°), and the view presets Front, Right, Rear, Left and All around
+  (the whole sphere opened out flat) are in a bar at the bottom of the camera, shown on hover. The camera remembers its
+  view. Clips with a 360 mark (Spherical Video V1 or V2) and one-track Insta360 .insv files open as 360 at once; a 2:1
+  video without a mark gets the 360 button, but stays flat until the user turns it on. Two round lens pictures side by
+  side are joined with a standard lens model; "Swap lenses" fixes a file whose lenses are the other way round.
+  Snapshots, pins, the incident summary and the evidence video use the view as seen (16:9), not the flat picture.
+  Insta360 files that keep each lens in its own video track (5.7K and higher on X4, X5, X4 Air) show one lens, with a
+  banner that says why and how to get a 360 MP4 from Insta360 Studio.
 - **Warnings** use an icon and words, never an amber or orange colour, because orange is the accent.
 
 ## 9. Privacy and trust

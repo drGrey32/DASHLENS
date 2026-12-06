@@ -189,6 +189,13 @@ body.single .tb[data-act=focus],body.single .tb[data-act=max],body.single .tb[da
 .vinfo .tbs{display:inline-flex;align-items:center;vertical-align:middle;width:auto;height:22px;padding:0 8px;font:600 var(--fs-support) var(--mono);border:1px solid var(--wa-2);margin-right:4px;background:var(--wa-1)}
 .vinfo .tbs:hover{border-color:var(--acc)}
 .vinfo .vh{color:var(--text);font-weight:600;margin-bottom:4px;display:flex;gap:8px;align-items:center}.vinfo .vh span{flex:1}
+.sph{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;touch-action:none}.sph:active{cursor:grabbing}
+.tile.is360 .vwrap{opacity:0}.tile.is360 .zbadge{display:none!important}
+.tile:not(.can360) .tb[data-act=s360]{display:none}
+.sphbar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;display:none;gap:4px;width:max-content;max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center;padding:4px;background:var(--scrim);border-radius:var(--r2);opacity:0;transition:opacity .15s}
+.tile.is360 .sphbar{display:flex}.tile:not(.dfe) .sphbar .swp{display:none}.tile.is360:hover .sphbar,.sphbar:focus-within{opacity:1}
+.sphbar .btn{height:var(--h-s);padding:0 8px;font-size:var(--fs-support)}.sphbar .btn.on{border-color:var(--acc);color:var(--acc)}
+body.vidonly.idle .sphbar{opacity:0!important}
 .tmsg{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:var(--muted);font-size:var(--fs-support);padding:20px;pointer-events:none;z-index:2}
 .tmsg.show{display:grid}
 .tmsg span{background:var(--scrim);padding:6px 12px;border-radius:var(--r2)}
@@ -717,6 +724,7 @@ const IC={
  gear:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54a7.4 7.4 0 0 0-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7 7 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>',
  help:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 16h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.5-2.1 1.2-2.8l1.2-1.3A2 2 0 1 0 10 8H8a4 4 0 1 1 7.1 2.3z"/></svg>',
  full:'<svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg>',
+ globe:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 9h-3a15 15 0 0 0-1.3-5.6A8 8 0 0 1 18.9 11zM12 4c.9 1.2 1.8 3.6 1.9 7h-3.8c.1-3.4 1-5.8 1.9-7zM9.4 5.4A15 15 0 0 0 8.1 11h-3a8 8 0 0 1 4.3-5.6zM5.1 13h3a15 15 0 0 0 1.3 5.6A8 8 0 0 1 5.1 13zM12 20c-.9-1.2-1.8-3.6-1.9-7h3.8c-.1 3.4-1 5.8-1.9 7zm2.6-1.4a15 15 0 0 0 1.3-5.6h3a8 8 0 0 1-4.3 5.6z"/></svg>',
  vids:'<svg viewBox="0 0 24 24"><path d="M3 5h8v6H3zm10 0h8v6h-8zM3 13h8v6H3zm10 0h8v6h-8z"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2h7.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>',
  plus:'<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>',
@@ -759,10 +767,10 @@ const chLabel=k=>{const c=chCfg(k);if(c.label)return /^[A-D]$/.test(k)?`${c.labe
 /* =====================================================================
    Library model
    ===================================================================== */
-const VERSION='1.8.0';   // semantic version: major.minor.patch, bumped with every release
+const VERSION='1.9.0';   // semantic version: major.minor.patch, bumped with every release
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const HEVC_OK=(()=>{try{const v=document.createElement('video');return !!(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')||v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'))}catch(e){return false}})();
-const VIDEO_EXT=/\.(mp4|mov|m4v|mkv|webm|ts|avi|mts)$/i, SIDE_EXT=/\.(nmea|gps|gpx|3gf|txt|log)$/i;
+const VIDEO_EXT=/\.(mp4|mov|m4v|mkv|webm|ts|avi|mts|insv)$/i, SIDE_EXT=/\.(nmea|gps|gpx|3gf|txt|log)$/i;
 const L={segs:[],chans:new Map(),keys:[],spans:[],spanC:[],tMin:0,tMax:0,cTot:0,gapW:0,
   side:[],sideRaw:[],accPts:[],G:null,A:null,tz:null,deepCh:new Set(),job:0,dupes:{hidden:[],edited:[]},
   tele:{blocks:0,decoded:0,files:0,filesWith:0,fam:{},hex:'',hexFile:'',notes:[],spdFac:null,spdNote:'',gScale:null,gNote:'',src:new Set()}};
@@ -887,14 +895,20 @@ async function parseMp4(file){
       for(let i=0;i<cnt;i++){const o=u32(moov,c.s+8+i*8),z=u32(moov,c.s+12+i*8);if(o>0&&z>=16&&o+16<=file.size)list.push([o,z])}if(list.length)out.gps=list}}
     else if(c.type==='trak'){try{parseTrak(moov,c,out)}catch(e){console.warn('trak',e)}}
   }
+  out.proj=sphMark(moov);
   return out;
 }
+// 360 video marks: Spherical Video V2 ('sv3d' > 'proj' > 'equi' or 'cbmp') and V1 (GSpherical XML in a 'uuid' box)
+function bytesHas(b,str){const n=str.length,c0=str.charCodeAt(0);outer:for(let i=0;i+n<=b.length;i++){if(b[i]!==c0)continue;for(let j=1;j<n;j++)if(b[i+j]!==str.charCodeAt(j))continue outer;return true}return false}
+function sphMark(b){if(bytesHas(b,'sv3d'))return bytesHas(b,'cbmp')||bytesHas(b,'mshp')?'other':'equi';
+  if(bytesHas(b,'GSpherical'))return bytesHas(b,'equirectangular')?'equi':'other';return null}
 function parseTrak(b,trak,out){
   const mdia=child(b,trak,'mdia');if(!mdia)return;
   const hd=child(b,mdia,'hdlr');const ht=hd?cc(b,hd.s+8):'';
   (out.traks=out.traks||[]).push(ht||'?');
   if(/^(text|sbtl|subt|meta|data|gps )$/.test(ht)&&!out.txt){try{parseTextTrak(b,mdia,out)}catch(e){console.warn('text',e)}return}
   if(ht==='soun'){out.hasAudio=true;if(!out.aud)try{parseAudio(b,mdia,out)}catch(e){console.warn('audio',e)}return}
+  if(ht==='vide')out.vtracks=(out.vtracks||0)+1;
   if(ht!=='vide'||out.codec)return;
   const mdhd=child(b,mdia,'mdhd');const ts=mdhd?(b[mdhd.s]===1?u32(b,mdhd.s+20):u32(b,mdhd.s+12)):1000;
   const minf=child(b,mdia,'minf');const stbl=minf&&child(b,minf,'stbl');if(!stbl)return;
@@ -963,7 +977,7 @@ async function metaRead(seg){
 /* ---------- read cache: what was read from each clip (index, GPS, G-sensor) is kept in this browser (IndexedDB) ----------
    Key: the clip's path, size and last-modified time, so a changed or new file is read again. A new RC.v reads all again. */
 addEventListener('pagehide',()=>{if(typeof RC!=='undefined')rcFlush()});
-const RC={v:'r1',db:null,p:null,pend:new Map(),t:0,hits:0,teleHits:0};
+const RC={v:'r2',db:null,p:null,pend:new Map(),t:0,hits:0,teleHits:0};
 function rcOpen(){if(RC.p)return RC.p;RC.p=new Promise(res=>{try{const r=indexedDB.open('dashlens-cache',1);r.onupgradeneeded=()=>{r.result.createObjectStore('clips')};
   r.onsuccess=()=>{RC.db=r.result;res(RC.db)};r.onerror=r.onblocked=()=>res(null)}catch(e){res(null)}});return RC.p}
 const rcKey=s=>RC.v+'|'+s.path+'|'+s.file.size+'|'+(s.file.lastModified||0);
@@ -1544,7 +1558,8 @@ async function metaJob(segs){
     while(L.teleBusy&&DISK.mode!=='par'&&DISK.trial&&job===L.job)await sleep(150);
     await metaOf(s);d++;const now=performance.now();if(now-last>350){last=now;if(!L.teleBusy)progress('index',d/todo.length,d,todo.length);rebuildModel();if(!TL.user)fitView();TL.dirty=true;buildTripSel()}});
   if(job!==L.job)return;rebuildModel();if(!TL.user)fitView();TL.dirty=true;buildTripSel();buildAudSel();if(!L.teleBusy)progress(L.teleDone?null:'look',null);updateDiag();rcFlush();
-  if(!HEVC_OK&&L.segs.some(s=>s.meta&&/^(hvc1|hev1)$/.test(s.meta.codec)))banner('Your clips are H.265 (HEVC) and this browser can’t decode them. Use <b>Chrome</b> with hardware acceleration on (Edge on Windows also needs the HEVC Video Extensions).');
+  if(L.segs.some(s=>sphKind(s)==='dual'))banner('These Insta360 files keep each lens in its own video track, and a browser can play only the first one, so DashLens shows one lens for now. For the full 360° view, export the clips from Insta360 Studio as <b>360° video (MP4)</b> and open those.');
+  else if(!HEVC_OK&&L.segs.some(s=>s.meta&&/^(hvc1|hev1)$/.test(s.meta.codec)))banner('Your clips are H.265 (HEVC) and this browser can’t decode them. Use <b>Chrome</b> with hardware acceleration on (Edge on Windows also needs the HEVC Video Extensions).');
 }
 async function telemetryJob(keep){
   const job=keep?L.job:++L.job;L.teleBusy=true;L.teleDone=false;$('#dataNote').classList.remove('show');L.accPts=[];L.sideRaw=[];L.tz=null;for(const s of L.segs)s.tele=null;L.tele.blocks=0;L.tele.decoded=0;L.tele.hexFix=null;L.tele.nmeaScan=0;L.tele.nmeaTypes=null;L.tele.fam={};L.tele.files=0;L.tele.filesWith=0;L.tele.src=new Set();L.tele.notes=[];L.accLay=undefined;L.tele.accNote='';L.tele.hex='';L.tele.hex2='';L.tele.hexFile='';L.tele.blockSize=0;
@@ -1627,6 +1642,70 @@ function mkVid(){
   v.addEventListener('loadedmetadata',()=>{if(v._target!=null){const t=v._target;v._target=null;go(t)}});
   return v;
 }
+/* ---------- 360° video ----------
+   A WebGL shader turns the sphere into a normal view: for each screen pixel it finds the direction of view and reads
+   the video there. Two picture types: 'equi' (one equirectangular picture, the usual 360 MP4) and 'dfe' (two fisheye
+   circles side by side, the raw picture of a two-lens camera). The view is yaw, pitch and field of view, or 'all':
+   the whole sphere opened out flat. */
+const SPH_VIEWS=[['front','Front'],['right','Right'],['rear','Rear'],['left','Left'],['all','All around']];
+const SPH_YAW={front:0,right:90,rear:180,left:-90};
+const SPH_FS=`precision highp float;varying vec2 uv;uniform sampler2D t;uniform float yaw,pitch,fov,asp,pano,kind,lens,sw;const float PI=3.14159265;
+vec2 fish(vec3 d,float cx){float th=acos(clamp(d.z,-1.0,1.0)),r=th/(lens*0.5),ph=atan(d.y,d.x);return vec2(cx+r*0.25*cos(ph),0.5-r*0.5*sin(ph));}
+void main(){vec3 d;
+ if(pano>0.5){float lo=(uv.x-0.5)*2.0*PI+yaw,la=(uv.y-0.5)*PI;d=vec3(sin(lo)*cos(la),sin(la),cos(lo)*cos(la));}
+ else{float tf=tan(fov*0.5);d=normalize(vec3((uv.x*2.0-1.0)*tf*asp,(uv.y*2.0-1.0)*tf,1.0));
+  float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);
+  float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);}
+ if(kind<0.5){gl_FragColor=texture2D(t,vec2(atan(d.x,d.z)/(2.0*PI)+0.5,0.5-asin(clamp(d.y,-1.0,1.0))/PI));return;}
+ float fc=sw>0.5?0.25:0.75;vec4 f=texture2D(t,fish(d,fc)),b=texture2D(t,fish(vec3(-d.x,d.y,-d.z),1.0-fc));
+ gl_FragColor=mix(b,f,clamp((d.z+0.06)/0.12,0.0,1.0));}`;
+class Sph{
+  constructor(host,keep){const cv=this.cv=document.createElement('canvas');cv.className='sph';if(host)host.appendChild(cv);
+    const gl=this.gl=cv.getContext('webgl',{preserveDrawingBuffer:!!keep,antialias:false,alpha:false});if(!gl){this.bad=true;return}
+    const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
+    const pr=this.pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 uv;void main(){uv=p*0.5+0.5;gl_Position=vec4(p,0.0,1.0);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,SPH_FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){this.bad=true;return}gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const a=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+    this.u={};for(const k of ['yaw','pitch','fov','asp','pano','kind','lens','sw'])this.u[k]=gl.getUniformLocation(pr,k)}
+  upload(v){try{this.gl.texImage2D(this.gl.TEXTURE_2D,0,this.gl.RGB,this.gl.RGB,this.gl.UNSIGNED_BYTE,v);return true}catch(e){return false}}
+  draw(view,kind,w,h){const gl=this.gl,cv=this.cv;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);const u=this.u,r=Math.PI/180;
+    gl.uniform1f(u.yaw,(view.yaw||0)*r);gl.uniform1f(u.pitch,(view.pitch||0)*r);gl.uniform1f(u.fov,(view.fov||90)*r);gl.uniform1f(u.asp,w/h);gl.uniform1f(u.pano,view.all?1:0);
+    gl.uniform1f(u.kind,kind==='dfe'?1:0);gl.uniform1f(u.lens,(view.lens||200)*r);gl.uniform1f(u.sw,view.swap?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
+// what a clip is: 'equi' / 'dfe' (360, shown as 360 at once), 'maybe' (2:1 without marks: the 360 button is offered),
+// 'dual' (Insta360 with the two lenses in two video tracks: a browser plays only the first), or null
+function sphKind(seg){const m=seg&&seg.meta;if(!m)return null;const insv=/\.insv$/i.test(seg.name||'');
+  if(insv&&(m.vtracks||0)>=2)return 'dual';
+  if(m.proj==='equi')return 'equi';if(m.proj)return null;
+  const r=m.w&&m.h?m.w/m.h:0;if(Math.abs(r-2)<0.02)return insv?'dfe':'maybe';return null}
+function sphView(k){const c=chCfg(k);if(!c.view)c.view={yaw:0,pitch:0,fov:100};return c.view}
+function sphOn(p){const k=sphKind(p.cur),c=chCfg(p.key);return !!k&&k!=='dual'&&(c.s360===true||(c.s360==null&&k!=='maybe'))}
+function sphSync(p){if(!p)return;const k=sphKind(p.cur),on=sphOn(p),t=p.tile;t.classList.toggle('can360',!!k&&k!=='dual');t.classList.toggle('is360',on);
+  const b=$('.tb[data-act=s360]',t);if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
+  const v=sphView(p.key),cur=v.all?'all':(Object.entries(SPH_YAW).find(([,y])=>Math.abs(((v.yaw-y)%360+540)%360-180)<1)||[])[0];
+  $$('.sphbar [data-v]',t).forEach(x=>x.classList.toggle('on',x.dataset.v==='swap'?!!v.swap:x.dataset.v===cur));t.classList.toggle('dfe',k==='dfe');
+  if(on&&!p.sph){p.sph=new Sph($('.tin',t));if(p.sph.bad){p.sph.cv.remove();p.sph=null;t.classList.remove('is360');p.msg('This browser cannot show 360° video (WebGL is off).');return}sphBind(p)}
+  if(p.sph)p.sph.cv.hidden=!on;p.sphKey=null}
+function sphPreset(id,k){const v=sphView(id);if(k==='swap')v.swap=!v.swap;else if(k==='all')v.all=true;else{v.all=false;v.yaw=SPH_YAW[k];v.pitch=0}save();const p=P.get(id);if(p){p.sphKey=null;sphSync(p)}}
+function sphBind(p){const cv=p.sph.cv;
+  cv.addEventListener('pointerdown',e=>{if(e.button)return;e.stopPropagation();const v=sphView(p.key),x0=e.clientX,y0=e.clientY,a=v.yaw,b=v.pitch,f=v.all?360:v.fov;cv.setPointerCapture(e.pointerId);
+    const mv=ev=>{const w=cv.clientWidth||1;v.yaw=((a-(ev.clientX-x0)*f/w)%360+540)%360-180;if(!v.all)v.pitch=clamp(b+(ev.clientY-y0)*f/w,-85,85);p.sphKey=null};
+    const up=()=>{cv.removeEventListener('pointermove',mv);cv.removeEventListener('pointerup',up);cv.removeEventListener('pointercancel',up);save();sphSync(p)};
+    cv.addEventListener('pointermove',mv);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)});
+  cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const v=sphView(p.key);if(v.all)return;v.fov=clamp(v.fov*Math.exp(e.deltaY*0.001),30,140);p.sphKey=null;clearTimeout(p._fovT);p._fovT=setTimeout(save,400)},{passive:false})}
+// draw the view when the frame, the view or the size changed
+function sphFrame(p){if(!p.sph||p.sph.cv.hidden)return;const v=p.shown;if(!v||v.readyState<2||!v.videoWidth)return;
+  const cv=p.sph.cv,dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr)),vw=sphView(p.key);
+  const fk=v.currentTime+'|'+v.src,key=fk+'|'+vw.yaw+'|'+vw.pitch+'|'+vw.fov+'|'+!!vw.all+'|'+!!vw.swap+'|'+w+'x'+h;if(key===p.sphKey)return;
+  if(fk!==p.sphFk){if(!p.sph.upload(v))return;p.sphFk=fk}p.sphKey=key;const k=sphKind(p.cur);p.sph.draw(vw,k==='dfe'?'dfe':'equi',w,h)}
+// a picture of what the camera shows: the 360 view as seen, or the video frame (mirror and flip applied)
+let SPHC=null;
+function sphCapture(p,w,h){if(!SPHC)SPHC=new Sph(null,true);if(SPHC.bad||!SPHC.upload(p.shown))return null;const k=sphKind(p.cur);SPHC.draw(sphView(p.key),k==='dfe'?'dfe':'equi',w,h);return SPHC.cv}
+function camCanvas(p,k,maxW){const v=p&&p.shown;if(!v||v.readyState<2||!v.videoWidth)return null;const c=document.createElement('canvas'),g=c.getContext('2d');
+  if(p.sph&&sphOn(p)){const w=Math.round(Math.min(maxW,1920)),h=Math.round(w*9/16),sc=sphCapture(p,w,h);if(sc){c.width=w;c.height=h;g.drawImage(sc,0,0);return c}}
+  const s=Math.min(1,maxW/v.videoWidth);c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);const cf=chCfg(k);
+  g.translate(c.width/2,c.height/2);if(cf.flip)g.scale(1,-1);if(cf.mirror)g.scale(-1,1);g.drawImage(v,-c.width/2,-c.height/2,c.width,c.height);return c}
 class ChanPlayer{
   constructor(key){
     this.key=key;this.tile=tileEl(key);this.wrap=el('div','vwrap');this.v=[mkVid(),mkVid()];
@@ -1667,7 +1746,7 @@ class ChanPlayer{
   update(T,mode,now){
     if(!this.needed||!this.ch){this.idle();return}
     const Tc=T-chCfg(this.key).offset;const seg=this.find(Tc);
-    if(seg!==this.cur){this.cur=seg;this.err=null;updateTileSub(this.key)}
+    if(seg!==this.cur){this.cur=seg;this.err=null;updateTileSub(this.key);sphSync(this)}
     if(!seg){
       this.idle();this.hide();const nx=this.nextAfterT(Tc);
       this.msg(nx?`No recording on this channel. Next at ${fTime(nx.start)}${nx.start-Tc>86400000?' '+fDay(nx.start):''}`:'No recording on this channel');
@@ -1752,6 +1831,8 @@ function tick(now){
     // redraw the playhead, overview and readouts only when something that they show has changed
     const fk=S.T+'|'+TL.view.c0+'|'+TL.view.c1+'|'+TL.w+'|'+PINS.list.length+'|'+EX.inT+'|'+EX.outT+'|'+TL.hoverT+'|'+S.stalled+'|'+S.playing,fch=fk!==S._fk;S._fk=fk;
     if(fch)drawPlayhead();
+    // the 360 state follows the clip shown and its index (which can arrive after the clip is shown)
+    for(const p of P.values()){const m=p.cur&&p.cur.meta;if(p._sk!==m){p._sk=m;sphSync(p)}if(p.sph)sphFrame(p)}
     if(MAP)MAP.frame();
     if(ACC)ACC.frame();
     if(fch)S._hudDue=true;if(now-hudLast>(S._hudDue?90:1000)){hudLast=now;S._hudDue=false;updateHUD()}
@@ -1846,9 +1927,8 @@ function restoreLib(){const fp=libFp();if(PINS.fp===fp)return null;PINS.fp=fp;PI
   TL.dirty=true;return Number.isFinite(r.T)&&inSpan(r.T)>=0&&Math.abs(r.T-S.T)>3000?r.T:null}
 function addPin(){if(!L.segs.length)return;const t=S.T;if(PINS.list.some(p=>Math.abs(p.t-t)<200)){toast(`There is already a pin at ${fTime(t)}`);return}
   // the picture is taken now, losslessly, so the summary can show the pinned frame; it is not stored between visits
-  const k=mainCam(),p=P.get(k),v=p&&p.shown;let img=null;
-  try{if(v&&v.readyState>=2&&v.videoWidth){const c=document.createElement('canvas'),sc=Math.min(1,960/v.videoWidth);c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);const g=c.getContext('2d'),cf=chCfg(k);
-    g.translate(c.width/2,c.height/2);if(cf.flip)g.scale(1,-1);if(cf.mirror)g.scale(-1,1);g.drawImage(v,-c.width/2,-c.height/2,c.width,c.height);const im={cam:chLabel(k)};img=im;c.toBlob(b=>{im.blob=b},'image/png')}}catch(e){}   // PNG is made off the main thread and kept as a Blob
+  const k=mainCam(),p=P.get(k);let img=null;
+  try{const c=camCanvas(p,k,960);if(c){const im={cam:chLabel(k)};img=im;c.toBlob(b=>{im.blob=b},'image/png')}}catch(e){}   // PNG is made off the main thread and kept as a Blob
   PINS.list.push({t,note:'',img});PINS.list.sort((a,b)=>a.t-b.t);saveResume();TL.dirty=true;renderPins();toast(`Pinned ${fTime(t)}. Add a note in the events list.`)}
 function pinTag(c,n,x,y,h){const t=String(n);c.font='600 12px "IBM Plex Sans",system-ui';const w=Math.max(h,Math.ceil(c.measureText(t).width)+8);
   c.beginPath();if(c.roundRect)c.roundRect(x-w/2,y-h/2,w,h,4);else c.rect(x-w/2,y-h/2,w,h);c.fillStyle='#ededed';c.fill();c.lineWidth=1.5;c.strokeStyle='#141414';c.stroke();
@@ -1895,7 +1975,9 @@ function stamp(t){const d=new Date(t);return `${d.getUTCFullYear()}${pad(d.getUT
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 // one cell per camera, 16:9, letterboxed; an optional data strip under the pictures
 function drawExport(g,W,H,cells,over){g.fillStyle='#000';g.fillRect(0,0,W,H);
-  for(const c of cells){const p=P.get(c.k),v=p&&p.shown;if(v&&v.readyState>=2&&v.videoWidth){const s=Math.min(c.w/v.videoWidth,c.h/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s,cf=chCfg(c.k);
+  for(const c of cells){const p=P.get(c.k),v=p&&p.shown;
+    if(v&&v.readyState>=2&&v.videoWidth&&p.sph&&sphOn(p)){const sc=sphCapture(p,Math.max(16,Math.round(c.w)),Math.max(16,Math.round(c.h)));if(sc){g.drawImage(sc,c.x,c.y,c.w,c.h);continue}}
+    if(v&&v.readyState>=2&&v.videoWidth){const s=Math.min(c.w/v.videoWidth,c.h/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s,cf=chCfg(c.k);
       g.save();g.translate(c.x+c.w/2,c.y+c.h/2);if(cf.flip)g.scale(1,-1);if(cf.mirror)g.scale(-1,1);g.drawImage(v,-w/2,-h/2,w,h);g.restore()}
     else{g.fillStyle='#b4b4b4';g.font='28px "IBM Plex Sans",system-ui';g.textAlign='center';g.fillText(`${chLabel(c.k)}: no video at this moment`,c.x+c.w/2,c.y+c.h/2)}
     g.fillStyle='#000000b0';g.font='600 20px "IBM Plex Sans",system-ui';const lab=chLabel(c.k),lw=g.measureText(lab).width;g.fillRect(c.x+10,c.y+10,lw+20,36);g.fillStyle='#fff';g.textAlign='left';g.fillText(lab,c.x+20,c.y+36)}
@@ -1988,8 +2070,7 @@ function summaryHtml(T,extra){const esc=escHtml;
   const evs=evList().filter(x=>Math.abs(x.t-T)<=60000);if(evs.length)R('Events ±1 min',evs.map(x=>`${fTime(x.t)} ${esc(evTitle(x))}${x.g?' ('+x.g.g.toFixed(2)+' g)':''}`).join('<br>'));
   const cams=[],imgs=[];for(const k of L.keys){const p=P.get(k),s=p&&p.find(T-chCfg(k).offset);
     cams.push(`<tr><th>${esc(chLabel(k))}</th><td>${s?`${esc(s.path)}<br><small>${CAT_NAME[s.cat]||s.cat}, at ${fDur(T-s.start)} in the file, recorded ${fTime(s.start)}</small>`:'<small>No recording at this moment</small>'}</td></tr>`);
-    const v=p&&p.shown;if(s&&v&&v.readyState>=2&&v.videoWidth){const c=document.createElement('canvas'),sc=Math.min(1,1280/v.videoWidth);c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);const g=c.getContext('2d'),cf=chCfg(k);
-      g.translate(c.width/2,c.height/2);if(cf.flip)g.scale(1,-1);if(cf.mirror)g.scale(-1,1);g.drawImage(v,-c.width/2,-c.height/2,c.width,c.height);imgs.push(`<figure><img src="${c.toDataURL('image/png')}" alt="${esc(chLabel(k))} at ${fTime(T)}"><figcaption>${esc(chLabel(k))}, ${fTime(T)}</figcaption></figure>`)}}
+    const c=s?camCanvas(p,k,1280):null;if(c){imgs.push(`<figure><img src="${c.toDataURL('image/png')}" alt="${esc(chLabel(k))} at ${fTime(T)}"><figcaption>${esc(chLabel(k))}, ${fTime(T)}</figcaption></figure>`)}}
   const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Incident summary ${fDate(T)} ${fTime(T)}</title><style>
 :root{--ink:#111;--ink2:#555;--paper:#fff;--rule:#ddd;--frame:#ccc;--btn-line:#888;--btn-bg:#f4f4f4;--fs-s:12px;--fs-b:14px;--fs-h2:16px;--fs-h1:20px;--r:6px}
 body{font:var(--fs-b)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper);max-width:900px;margin:24px auto;padding:0 20px}
@@ -2072,10 +2153,14 @@ function tileEl(id){let t=tileEls.get(id);if(t)return t;const v=isVid(id);
   t.innerHTML=`<div class="tin"></div><div class="tbar"><div class="tlab"${v?' title="Drag onto another camera to swap places"':''}>${v?'<svg class="grip" viewBox="0 0 24 24"><path d="M8 4h3v3H8zm5 0h3v3h-3zM8 10.5h3v3H8zm5 0h3v3h-3zM8 17h3v3H8zm5 0h3v3h-3z"/></svg>':''}<span class="tname"></span><span class="tsub"></span></div><div class="tbtns"></div></div><div class="tmsg"></div>`;
   const btns=$('.tbtns',t);
   const add=(act,icon,title,cls)=>{const b=el('button','tb'+(cls?' '+cls:''),icon);b.dataset.act=act;b.title=title;btns.appendChild(b)};
-  if(v){add('info',IC.info,'Video info: resolution, frame rate, codec…');add('zoom',IC.zoom,'Zoom in (or scroll on the video; drag to pan)');add('focus',IC.focus,'Set as main camera (1–9, or double-click the video)');add('audio',IC.speaker,'Play audio from this camera');add('mirror',IC.mirror,'Mirror (flip left–right)','x2');add('flip',IC.flip,'Flip upside down','x2');add('fit',IC.fit,'Fill / fit','x2');add('snap',IC.cam,'Save a snapshot of this camera (PNG)','x2');add('max',IC.max,'Show only this camera (Esc to go back)')}
+  if(v){add('info',IC.info,'Video info: resolution, frame rate, codec…');add('zoom',IC.zoom,'Zoom in (or scroll on the video; drag to pan)');add('focus',IC.focus,'Set as main camera (1–9, or double-click the video)');add('audio',IC.speaker,'Play audio from this camera');add('mirror',IC.mirror,'Mirror (flip left–right)','x2');add('flip',IC.flip,'Flip upside down','x2');add('fit',IC.fit,'Fill / fit','x2');add('s360',IC.globe,'360° view: drag to look around, scroll to zoom');add('snap',IC.cam,'Save a snapshot of this camera (PNG)','x2');add('max',IC.max,'Show only this camera (Esc to go back)')}
   else if(id==='MAP'){add('follow',IC.target,'Follow the car (C)');$('.tname',t).textContent='Map'}
   else $('.tname',t).textContent='G-sensor';
-  if(v){const zb=el('div','zbadge');zb.title='Click to reset zoom';t.appendChild(zb);const vi=el('div','vinfo');t.appendChild(vi)}
+  if(v){const zb=el('div','zbadge');zb.title='Click to reset zoom';t.appendChild(zb);const vi=el('div','vinfo');t.appendChild(vi);
+    const sb=el('div','sphbar');sb.setAttribute('role','group');sb.setAttribute('aria-label','360° view direction');
+    sb.innerHTML=SPH_VIEWS.map(([k,n])=>`<button class="btn" data-v="${k}">${n}</button>`).join('')+'<button class="btn swp" data-v="swap" title="For a picture with two round lens images: use this if front and rear are the wrong way round">Swap lenses</button>';t.appendChild(sb);
+    sb.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;e.stopPropagation();sphPreset(id,b.dataset.v)});
+    sb.addEventListener('dblclick',e=>e.stopPropagation())}
   (v?$('#vids'):$('#side')).appendChild(t);tileEls.set(id,t);return t}
 function allTileIds(){return [...L.keys,...PANELS]}
 function vidOrder(){const lay=S.set.lay;let o=lay.order.filter(k=>L.keys.includes(k));for(const k of L.keys)if(!o.includes(k))o.push(k);lay.order=o;return o}
@@ -2221,7 +2306,7 @@ function buildTilesMenu(){const m=$('#tilesMenu');const n=L.keys.length;
   $('#bLayUndo').onclick=e=>{e.stopPropagation();layUndo()};$('#bLayReset').onclick=e=>{e.stopPropagation();layReset()};syncUndo()}
 
 /* ---------- tile interactions ---------- */
-function stageWheel(e){const tile=e.target.closest('.tile.vid');if(!tile||e.target.closest('.tbar')||e.target.closest('.vinfo'))return;const p=P.get(tile.dataset.id);if(!p)return;
+function stageWheel(e){const tile=e.target.closest('.tile.vid');if(tile&&tile.classList.contains('is360'))return;if(!tile||e.target.closest('.tbar')||e.target.closest('.vinfo'))return;const p=P.get(tile.dataset.id);if(!p)return;
   e.preventDefault();const r=$('.tin',tile).getBoundingClientRect();p.zoomAt((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,Math.pow(1.0018,-e.deltaY))}
 function stagePointerDown(e){
   if(e.button!==0)return;if(e.target.closest('.split')){splitDown(e);return}
@@ -2249,6 +2334,7 @@ function tileAction(id,act){
   if(act==='sync-'||act==='sync+'||act==='sync0'){const c=chCfg(id);c.offset=act==='sync0'?0:Math.round(((c.offset||0)+(act==='sync+'?100:-100))/100)*100;save();if(S.playing){S.stalled=true;S.stallSince=performance.now()}renderInfo(id);return}
   if(act==='info'){const t=tileEls.get(id),vi=t&&$('.vinfo',t);if(vi){vi.classList.toggle('show');$('.tb[data-act=info]',t).classList.toggle('on',vi.classList.contains('show'));renderInfo(id)}return}
   if(act==='follow'){mapFollow();return}
+  if(act==='s360'){const p=P.get(id),c=chCfg(id);c.s360=!(p&&sphOn(p));save();if(p)p.sphKey=null;sphSync(p);return}
   const c=chCfg(id);
   if(act==='mirror')c.mirror=!c.mirror;else if(act==='flip')c.flip=!c.flip;else if(act==='fit')c.fit=c.fit==='cover'?'contain':'cover';
   else if(act==='audio'){S.set.audioCh=id;S.leadKey=id;buildAudSel();applyLayout()}
@@ -2283,9 +2369,7 @@ function renderInfo(id){
   if(vi._html!==html){vi._html=html;vi.innerHTML=html}
   if(v&&v.readyState>=1){const q=v.getVideoPlaybackQuality?v.getVideoPlaybackQuality():null;
     for(const e of vi.querySelectorAll('.vlive')){e.textContent=e.dataset.f==='now'?`${fDur(v.currentTime*1000)}.${pad(Math.floor(v.currentTime*1000)%1000,3)}${fps?`, frame ${Math.floor(v.currentTime*fps+1e-3)+1}`:''}`:`${v.videoWidth} × ${v.videoHeight}${q?`, ${q.droppedVideoFrames} dropped of ${q.totalVideoFrames}`:''}`}}}
-function snapshot(id){const p=P.get(id);const v=p&&p.shown;if(!v||v.readyState<2){showMsg(`No picture to save from ${chLabel(id)}`,'This camera has no video at this moment. Move the playhead to a time where this camera recorded, then try again.');return}
-  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext('2d');const cf=chCfg(id);
-  g.translate(c.width/2,c.height/2);if(cf.flip)g.scale(1,-1);if(cf.mirror)g.scale(-1,1);g.drawImage(v,-c.width/2,-c.height/2);
+function snapshot(id){const p=P.get(id);const c=camCanvas(p,id,1e9);if(!c){showMsg(`No picture to save from ${chLabel(id)}`,'This camera has no video at this moment. Move the playhead to a time where this camera recorded, then try again.');return}
   c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);const d=new Date(S.T);a.download=`dashcam_${id}_${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}_${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Snapshot saved: '+a.download)},'image/png')}
 
 /* =====================================================================
