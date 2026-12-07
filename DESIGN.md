@@ -120,7 +120,7 @@ The timeline is the centre of the product.
   gaps while playing; "Draw gaps short on the timeline" only changes the drawing).
 - **Remember the layout** for each number of cameras, and say that it is remembered.
 - **Videos only** (Shift + F, or the button beside full screen): the cameras fill the screen in the current layout,
-  with no top bar, timeline, map or G-sensor panel. A label in the bottom-left corner shows the date, time and
+  with no top bar, timeline, map or G-sensor panel. A label at the top centre shows the date, time and
   speed (on by default; the "Time and speed" button turns it off, and the app remembers the choice). A small bar
   (play/pause, the time in the drive, a progress line, Exit) shows when the mouse moves and hides with the pointer
   after 2.5 s. All keys work. F goes back to the full app in full screen; Esc ends full screen and shows the full
@@ -208,6 +208,7 @@ The timeline is the centre of the product.
   drawers and dialogs. A child radius is never larger than its parent's.
 - **Shadows:** two levels. Each starts with a 1 px ring at 12 % white, because a shadow alone does not show on
   the dark background.
+- **The keyboard shortcuts button shows a keyboard**, not a question mark in a circle: the icon says what the button opens.
 - **Icons:** one family, one stroke width (2 on the 24 px grid). 16 px in 24 px controls and lists, 20 px in 32 px
   icon-only buttons.
 - **Camera feeds:** each feed shows only its camera name (Front, Rear …), never the file name; the file name is in the
