@@ -42,6 +42,8 @@ Fewer choices at each step (Hick's law) [INT-28].
     order, for a hard disk, where reads in other files cost a seek.
   - Keep what was read (index, GPS, G-sensor) in the browser, keyed by path, size and file time, so the same footage
     opens in seconds next time (Settings, Privacy, "Open the same footage faster"; Forget empties it).
+  - A clip with no GPS index is searched for GPS blocks only in its first 32 MB. Dashcams write a block every
+    second, so none there means none in the clip. Never read a large file (a 4 GB 360° export) to the end.
   - Never block the page for long: give it time to draw at least every 35 ms while the file list is read.
   - Map tiles: open the connection while the clips are read, ask for the visible photo tiles first (from the centre
     out), then the labels, then the tiles around the view; a low-zoom tile fills the view at once.

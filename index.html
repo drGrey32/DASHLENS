@@ -768,7 +768,7 @@ const chLabel=k=>{const c=chCfg(k);if(c.label)return /^[A-D]$/.test(k)?`${c.labe
 /* =====================================================================
    Library model
    ===================================================================== */
-const VERSION='1.9.4';   // semantic version: major.minor.patch, bumped with every release
+const VERSION='1.9.5';   // semantic version: major.minor.patch, bumped with every release
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const HEVC_OK=(()=>{try{const v=document.createElement('video');return !!(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')||v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'))}catch(e){return false}})();
 const VIDEO_EXT=/\.(mp4|mov|m4v|mkv|webm|ts|avi|mts|insv)$/i, SIDE_EXT=/\.(nmea|gps|gpx|3gf|txt|log)$/i;
@@ -1168,7 +1168,10 @@ async function scanFreeGPS(file,jobId){
   const out=[];const CH=8*1048576;let pos=0;
   while(pos<file.size){if(jobId!==L.job)return out;const b=await rd(file,pos,CH+16);
     for(let i=4;i+8<b.length;i++){if(b[i]===0x66&&b[i+1]===0x72&&b[i+2]===0x65&&b[i+3]===0x65&&b[i+4]===0x47&&b[i+5]===0x50&&b[i+6]===0x53&&b[i+7]===0x20){const o=pos+i-4;if(!out.length||out[out.length-1][0]!==o)out.push([o,Math.max(64,u32(b,i-4)||4096)]);i+=8}}
-    pos+=CH;await sleep(0)}
+    pos+=CH;
+    // dashcams write a GPS block every second: none in the first 32 MB means none in the clip (do not read a 4 GB 360 export to the end)
+    if(!out.length&&pos>=4*CH)break;
+    await sleep(0)}
   return out;
 }
 const dm=v=>{const a=Math.abs(v),d=Math.floor(a/100);return Math.sign(v)*(d+(a-d*100)/60)};
