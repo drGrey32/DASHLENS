@@ -6,7 +6,9 @@
 <title>DashLens</title>
 <meta name="description" content="Free dashcam video player that runs in your browser. Plays every camera in sync, joins clips automatically, and shows speed, a route map and the G-sensor. Your videos never leave your computer.">
 <meta name="theme-color" content="#121212">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c0f'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23ffb020' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffb020'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAElklEQVR4AbxVa2wUVRT+7my7r9nOtkSLkmiR4iPR0DYVWRMToyXFajS18kMbAwo0iKjBoG4jKRFfRfSHRsFqNcUoxGCRoEbSgkYNscQYLY2KiBqMgmxF2313d7s73jPTmdldOrPLY5nMmTn3PL7z3XPn3hGQe1W6PdIGtygNcAm4PV75nIgoBTjegJtj83KVXPRbJ+BwSy0uUfoRYOvBWDOXapyri7FqjtcMjk01qBamLoWAQ5QW2QT2KWNs1pS9ZC+qQbU0EpyAt8oG9JWsogmwwPAWIM0QXKK8lLfnYpO4kpmpEy4RS3gH4CtZlcLAPk6AFU1AYDJuayzH+sVO7HxMxO+bvYr0rxXRdZcTLQ1lvJly4bJ6BPMJjKFGH1sos6sFfPGUhB2PeuBvdeGWejtmegVFWhrs6LzThf61FdjXVYFLLuDzssDSXFS7qMhlN9nxzfMVaKwt03JN374ryvFtdwWW3Gg3jcl2FCTQsdCOV5eLEJ1qaDCawYYPYmjdFMalq8YUIf3ZnTFE4hkF2+MS8HqHiOVNhUmoqEraqY/Lqhk2trt1x8BwEvWPh7BpdwJ7RybxbxiKkN69K4E67vv8h5Qe332Pq+BymBJg/IN79yEPnHamAO4dSaHtpShGQ+Yf2YlxGbdvjICIUhJ1rW8VTcA8x5SA7/IyNMxR13wsksGKnghhFiUr34giFFOX4/oryzF/roozXbIpgeuykrbtT+JkyEif6WXofcCtbEHaiqSTTYv4hy/Ndp6jjRdkYWk27W1OoNamxeDAkUldJ+WFe91ov8GhbEHaiqSTjXyaDP1i5Czg3dTs+W9TAtltGzpsgBFA87xTW5pvyyEw15gM5WeLKQGbTf34KDijLiepRctk2gjNxjKsqmZKYOQPA2FeTe4MBvkWVNONZ76tfraRc/BobgeNLKBIArkt978Xw/b9CQSCGUVIJ1s2cF02gazJZMeQbkHAYL2Cn2geJ4WrEgjK6OiJYc7qoCKkk031Al43Q0eTQxvi4JkQ+OS7FI4cV5eh5kIbelfSgaJjWipbV4uYNUNdgl//TmPP98bpmJ9o2oEEz2l/JYJkSj3F7pjvwIf8F1wtsXwMfUw+immuK1dslHv3yxEQlmKY5mFKgGJ/OpbBuvfjpCqyiP+Ch1+U0NnqwM3X2FDlAS7ih1IT19e1OUE+ilGC+cO/LYZDHIOrprclAcraMpDAg71RhKf+dF5RQNdiNz7ulPBXTxV+21yJj7j+ZJsL5KMcOoYp5819SRpaSkEClP3Ol0k0+kMYOszXhQwW8tWhFBqeCIFyLMJ0lwBZDugjC+XYfzIWPhPBtf4g1myNov9AEifG0vjzZBo7vk7gkb4oJxlEy3MR0F/RAspw8drUgWHDUlijNe3lrV36WhS1D4dw1ZoQ7t8Sw9ufJfFzgfWeBn1YkMFOi8A0IGdsotqCnE70cIRxLuf7HqfawsTExFE5nVl2vqsjk7mPatM3gHg8vCudkW+VZfl4qYlQDaoVi4V3Uy2FACmJWGhPPBq6GpCf5jtjkMso2c9WlHxZHuV4g4RNNaiWYgfwPwAAAP//Y6GXmwAAAAZJREFUAwDGkqwS6tg0hwAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c0f'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23ffb020' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffb020'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAQAElEQVR4AexdCZxTxf3/ZrPZbI49UISVQkVAxCogKHLWo1DkEEGrCIq21AOoUg9AkFM5BBSLiIhX++/fGylYoKhUrYqioqVFQYsgoKiAqMBmk72z2/llCV2WZDfJ+00y72X4MJuXOX7z+31/38ybmTdvJsPtzavWQWNgFQ5kQP/TCFgIAU1oCzlTmwJoQmsWWAoBTWhLuVMbowmdNhxID0M1odPDz2ljpSZ02rg6PQzVhE4PP6eNlZrQaePq9DBUEzo9/Jw2VmpCA0gbb6eBoZrQaeDkdDJREzqdvJ0GtmpCp4GT08lETeh08nYa2KoJnQZOTicTGyB0OkGhbbUCAprQVvCituEoAprQR6HQF1ZAQBPaCl7UNhxFQBP6KBT6wgoIaEJbwYscNlhEhia0RRypzahBQBO6Bgf91yIIaEJbxJHajBoENKFrcNB/LYKAJrRFHKnNqEFAE7oGh/r+6jQTIaAJbSJnaVUbRkATumGMdA4TIaAJbSJnaVUbRkATumGMdA4TIaAJLcFZOS6gIM+G1gU2dPipHd3a1gS6btXUFkqjPBKqTnuRxgidxvB1PMWOod0dmDTEicducmPdFC++WJyLwDONsP+JRti5JB+fLMjH+/fm4o3pNYGutzyQH0qjPJSXylDZR4WMiYOduLKbA+3FjyCNoTVkuiZ0DPBlZQI929lxpyDcSxO82PtYHt6bk4v/u9mLaVe4MeJ8J3qd4cDJjewxSDs2C5WhstcKGdOvdOPPt3jxgfgRUB0rxnswbpAT3dva4bBXH1tQf4uIgCZ0RFgAIvGlXRx4eqwnROC/T83FDEG4vh0dyPNkRCnFF0119Ds7CzOvcuN10cJ/+1g+/nyzBwM6Z2py1wOzfM/UU7mKSX3aZ+KPY9z4emkenr/Vi8u7ZsHlzEi5qp7sDFzZPQvL78jBnqX5eHyUGxf+TNw6Uq6ZWgqk3lOK4DHwHAfeneXFqok5GNbTCa9LXWhy3Rm45udOrJ2cg7fvzsHFHTWxwzRS12thDSV/XiKIvGG2Fy/e7kWnUx2Sa+MXf26bTKyckIN3Zuag/9nyiM2vuRyJaUvos1rYxexDDpYJIp/d0nxErkuHzq0y8ZfxOSGb2jVLW7em3ylYOS5gwXUuvDc7R8wPW69F69Y2Exvn5mLeNdnwOOvS3vrf0+qnPLynA5vvz8OYvtmw222W9W6msG1sf5eYB88FzWtb1tAIhqUFoXNdwOqJXjw5xouC/LQwGfSvQMyL07z2i3d4QBhQnNWD5b17dks7PpqXh97tzd9PTpSMAztn4cO5eeggnm4mKsMs5SxN6LH9nXhLTGs1P1GmmeZwdYvGGaEpvhv7ZJlD4QS1tKSnM0T3mB6OzLvGDUem+JIgOFYrluWw4cHfePDw9W7YLAqL5QjtFD2LVaK/PEw8HLEaIbnsGXmRUzxx9IQe73PJVEWOpQjdyGPD69Ny8IuzBKtVQVhRPfp3ysLL4kljnttaTbVlCN2skQ3rxdMyesCgKIeUU6u7mLN+U4wxmuZbh9SWIDSRmQZ/rZralSPNvkNB/HtXZSjQtWoKnt7MHhosEoaq6ZaIPlIJnYhC8ZY5wQu8fFcOfnJiasgcKK3C2k3lmPZCCW56LIDB84vQ9a5CtBxzCJ4Rh9BmrA+9pheFAl1THKV1m+wL5R0lykxfVhySUVxWhVT8a9HYjrUCQyt0P0xNaJeYgSIyn9YsuWTeuT+IJa+WYtA8H5qNOoyhCwP4w99K8ew75Xh9SyW2fl2F74uiU5PStuwJhvI+I8o8sKYsJKPZTYdxqZD5yLpS7BJ1RJfAn9JWYEgPn9wmf1xuWkI7BIdXTvCi/Sny12OUV1Tjza3lmPhMMTqOP4wO432485kS/GNrEJVBvv5nhZD1hpA54ekStBd1dBR1UZ1vfVqOispqfhbXkXhu60wx++GF3bSsgHkXJy38jQvnnyF/NuMvH5Sj3W2FuGReAA+/WoYv9ssnVphnVBfVOXBuIKTDyo3l4SRpnxee6cAD17qkyZct2JS/RXo5deRF2VKx2b4viL6zivDrhwP4rjB5JI5m1P7D1bh2cQAD7i3Cru+C0bKxxN/4y2wM6SK/sWBRto4Q0xG67ckZePQmTx0z+L7SII8GeOdOLMSGzyv5BDNJevuzSnS+sxA0kJQ5iHxitAenx76umsk642JMRWha37tivBdO8QjXuOnHS6CWr+vkotAAL1hlOz6DIjHU16aBJOm6U9Lg0e20hfrTNPBWxOyY1DAVoZ+6xQtZc82vf1KBHlN82H0gNVNnMXmrTqZd31Wh51SfGJxW1Enh+dq6wA5qqXmkJUeKaQg9rIcD/TrJ6dctWF2KwfcVoag0OaBz1kI6Xyrmvv+wpoRT7FFZl52XhSu6ycH9aCWMF6YgtFeM/+Zf62Y0u0ZUmZiOG/6gHzNeJDKo28Wo0Tb63+pqG6YtK8WIh/woLecfwM6/xg3yQXQN1EkxBaHvGepC4xxeVb89WIXzZxRh9T/l3K5T4eKXPqzARfcUYd8h3m5TQaMMTP2VaFVSYVScdfKyJM7KY8lOGxyO7ssL5pcHKtFzSiG2iqd1sehgKE+SC3/yVTA0Fvjqe96pPXpH8czmytNF/QcrS27g7WoESqtx+YJAvY+mk8xB9uoO+ISN9/vhF7ZyCl/0W3nTpVx6Kv2To73lOJeDVlVVY9iDfny+l/eWzOUMTjnbhI1XL/KjupqvT03LTft3kr/UwAgOShN6wiDersaU52n9hXoPS4w4sL6yb2ypBD0kqi9PvGnjLuH1Sbz1N5RfWUL3OiMTnK3zsvfK8dArZQ3hYbn0hWvL8PwGPru7n+5A51PtyuKkLKFvH8i3jnHjjsrQWmVlvSBZsdGPF2PTLr4706Qh6rbSqSR0VDcW5NvQ7+ysqOnxJNCyS+pLVvIO+uNRIeV5yfYRDwXYlqAO6OyAqm+4KEnoX1/AQ2Zi0uJXSkEr1eg6ncOeH6qw9O88j0JtNhuG9+LzEadflCT0dRfwdDcOBapw3yoeJ3KCnipZ964sha+EZ9ZjeC8eH3FjoRyhz2mVgZZNeAYds5aXmHJ9BreTw/Jo3cecFfSYPxyT+OcZP7GDtllLXIKcksoR+mqmXz4tq3ziDflveMhxizypj75WBq6niMMV7HYoRWjRNcOwnjx9s7vEnLN4jiKPGfVIbn6iDWP6ZuG+ES48OdoNOjmLAl1THKVRnnpESEuiAeJkgQ1HBUO7Z4G2XWtYVvJyKEVoOr4s32NcpQ+/qMTaTclddEQvH/y+vxMbZnvx+aJ8LLjOg5v7ZYvBkxN9OzpCYbi4+1AcpVEeyktlqGzyXA789cMKfLDd+DRek7wMnNOap3vIZb9x9nBpIuR0b8vzWHXRy8kbCGY7gFsHOPHZwjzMvcYt+pUiQtgSy386CoPKfCrK0k6pJCuWchx5HmWa8eh+Go/POGwiGWoRmgGcoOhnrNucnNaZVp/R8Q/3Xu1G49zEoTxJlKWdUumk2dMKEpeDOP6t+7gChFUcRSJmpbtqxIQURSYHvRiN68WwLcH6zypQkoSxIL0V/fbMXLQp4Lvltj3ZjvWzcvGrrrG38jFCe1w2n5jseJ/hJeAe7eTrepzy9UQoQ2h6wzjHZfytkVc3G+8b1oNXKGlwFweevdULV5ZxfUMCa/3JFRg8NdabFFK/wnAnoxcvWhfw41ALkrgulSE014HtayQPBuk4uD+O8cQFcn2Zo6U9Nsoj/QiJVxkITfq3/6k6/WhlCN2qqXFVduwNijlWeWudaf0CbT8mo2UmYtQOVMfyO7xonCOv9dv2bRXoVbTa9SZy3YrpQVgiddctY5xFdSUm+P3UJsZVeWWz3M7zjCtd+MkJxvWMFSI6G2bOcLnbcq3+p3HMTj0peZg0hJ0ymnD8yjd/KW9JXWtxB+F66NOQU2qnU51tJM58bN5tHLNTm8q7i9TGIpZrZQjN0ULLXFV35+Bs0IGWsYDKmYfq/H3/bE6Rx8ji2IS9lUIbzStD6JMbGVdl/2F5/ec+KTznkNYfH8NCxi/7DxtffdckV7fQx7jEKaYyM45bFHBMlpi+cDgnUkVd2thBe1NESktGHP3YSQcZde1jaARczgxljonLkAFSvDI5duWpDFajsNh4axNJ90HnZEWKTmpc3w7iVy+hxoN+sLzJQvPnEtSLW6QihDauxjc/Gh/cREOvwyl8TwOj1dFQfIefytOBY6elZC+wioaXcSZFkxxHfA7DmEdWd4PMyFfgLL+m+fJcxYEdx1NewtpokIdSHJp5so0PKvYz7+dWW30VToeSqQPHTAdHt7E25oleK0HoRJWvXU5O77mmhtIKmdJr6mjor0wdqhjMo+nFhmyIms6YoAShixn2QWmaJ88UFc5YkakDB3a0ZyAjLxMWJY8FcajkLzU+f0xvT8RRZVxZv2OY2oqrwgiZZerA0T/3MzRKEcyOO0oJQrO00PnG++HR0KMtaqOlJStepg5N84xjFygx3ihxYKkEoQNlxjtxOa4M0GGckPDvtS3JeQOmPtVl6ZApZgO9Arv66o4lTbfQtVDyM70C2EzSSrjte6uwh3kD8VrmN3hJdZMODWZMIEOLE423zlRtMt4SonoaCkq00KTkgULjt6wmDLdO0iVSeO0T+W/CRKg3FCWzbo7+M8e0X8hQhj/KEJo2hjFqTxOJMx2zV5RIOZCnIZvpEKBZou6G8iWa3pQBsy/2G2+MEtW/bjllCL2D4QDJTi1Fh7CuhUzf6ZiHJeuSP5SnOr/3GR9jRIOBA7Md++QtO4imd7R4ZQi9k+FXLnOZJQE496USbPs2ec77fG8QVCfVLStwYLbzO91CH+efHQyE7nhKJmhv6eOEM0XQwIf2mj4ckO9AWjk4bKFf6pYMTcVU55ktMg2jw+E7w0ocEaBMC/3xVzwt3yXnyFlmeQSv0IFDNzxaHP4q7XPkI35s3yf3h3NZFx6sPvoidQPmug5QhtBfHqiK78DIupYc+T6gE4+TjoiL+PHKvyvw20cCKGaYP69bQUl5Na5b7Me6JOwvMqCz8XXeX/8QxIFCeX38uvg09F0ZQpOiGxh28rnoLAdcxv1E6tQb6BCi3jOLWH6E4YpoxeCFdxdhxUb5D3JoH70LzzTe3Xh3mzqtM+GoFqG3GXdkVqYNvZP0/h89ju480Yd7V5ag0EC/msqSjE5C1tY9PF0vcm59oZ+4k9kZXnt7j6ERqk/PeNOUIjQXOKP7OuPFIeH8vuJqzFlZina3+zB9WTE2fxn7j5LyTnm+OFSWZJCshBWJs+DYftlxloicneOuGllyYrFKEXrr11UoYjgD5KIzHfjFWfLmpCNBTWR8YE0Zek714/RbD2PC08V4en0ZNm6vwMGiqlCga4qjNMpDeR9cWwYqG0mmrLi+HTLRjWHr4oP+qtAgWZaeichVitBkwN82Gd/Jh+TMvUb+/nNUT6TwzY/VeEQ8hKHzAX8x048WYwpDUP4TWAAACRlJREFUga4pjtIoT6SysuPolITZw90s1XD5qiFl4klXjtDPvlMej/5R89Kmild2kz/jEVUBRROG9XDgzBY8d6/n3o29e5UsOJQj9JufVrJsIEgA3j3UpdwZIKRXqgItFZ15FU/rTG+Kv/MftWY4CFflCE1KvbCBp5Wm4+Fu7J2EOTxS2gRhVB8nuJbY/v9byV/XEgvEShL6uXf4wJp6hQvu5E16xIJ5SvIQBpMuy2ar+6n1PI0Om0JHBClJ6G17q/DmVh7ATvBm4IlRqRsgHsE55R+EAWHBochrn1RI3YfbiI5KEpoMmr+Kr5Uecl4Wpl/B1zqRfmqE2LSYeZULhEFsuRvOJXsFYMMaRM+hLKFpwPE+w1l6YdMnDnFhaPf0m/UYcX4Wxg3i+zG/858KbNyRnKeZYd/F86ksocmI+X8toQ+28LjoepzXhmfKik0piYJ6tcvEIze4WWuY/1emF0BZtfqfMKUJTe/ScbbSjkwb6IwU2o3/fxBY84psXD7OC471GmGE3v6sAjStGv6u4qfShCbAxjwRoA+20MiTgdUTPWicyyZSOUEn5QBrJnnBvcXtzU/y+kIGcMoTese+Kixay9v1aNkkExtm5eFnzZU3P26fk03vzs7DKSfxdq0WrC7F7gPVUP2fKTw6a0UpaK1wPGA2lLf5iRl4+55c9O1ofE1wQ3UlK31gZ0fIJrKNs07ahkzlmY3atpqC0PQu36Rn+V97cjtFn3q8F+MHmf/Jy6QhTiy73SMeItlq+5fletzTxShVb9lGRNtMQWjSfPkHFeA4U49k1Q42mw33XOXG02M90rYSq10f9zWdT0O6T7vCDZuNn8y0ou6lJLxBw4WLaQhNBt/4aEA8oZIzB3p51yy8MSMHJyl0ohPZXF8oyLfhTaEz6V5fvkTTvvo+iOuXqj8QrG2fqQhNe+BdtTCA8ko5g5NzWmXiX/NzcdtAJ5wKP4Oh9wHHiW7SJqFrx5aZtf3Jdl0hMB4qsCbM2YQmQZCpCE14bNkTxOTn+PvTJJvCCTkZmDPcja0P5GLkRVliHlfOj4fqijfYM6pxQ+8sfPqHXNAy0HwxBRmvjFjzjxf95mS93xirTlHyHRNtOkKT9kv/Xi6lP02yw6HZCXY8fL0Hm+bl4bKu1FynktjVoJcVNt+Xh0UjPShoxDslF7Y5/En95iff4FkcFpaZrE9TEprAoX0xNu2Sv8D8tGZ2PDPWi20P5mH+CBd6nG4Xgy/55LbZqvHzMzJx/7UufL4oD3++xYtWBXYyXWr49+5K/GaJufrNtQExLaFpKm/QPD8++0bOILE2SHTdorEdt/TLxmvTcrHr4XwsHulGn/aZyLTzkZtkXSzmxR++3oXdS/Lx6pQc/O7ibDQ/UT6RycYteyox4N4iqduPUT0yg2kJTaDQ/m/kgN0HkkNqqpMCbdv7295OrJqYgz2P5OPJ0W4MOteR0AY3tCnO4C4O/Ol3bny9NB8rJ+SIvns2TsrNoKqSFr7YH0T/OX74eB/KJk3/cEXJRS1cK+MnbTU7cK4fqdp0O08MzIb3cuKF27z44U+NBCnzsPm+XLw+zYvld3iw9EYX7hnqEgPN7NA1xVEa5fl6aV6ozHO3enFVDydy3alxB50Q0H9OEQ4F+O42SNG/1CDIbOxX31fhghlF2ClaGWbRcYujWRLqd3c/3YEBnbNw3QXZGH9ptpgKdIWuKY7SKA/ljbuCeArEkHf7viAuuLsIew+Zn8xkriUITYZ8e7AaFwrHfPyl/IEi1WeF8C8xqL5guk+pzRaN4moZQhMQB/3V6DOrCLRul77rEB2Bf2ytCGFl9j5zXQstRWgyjs48vHS+H6s+Muc8KtkgO6zcWI7BAqMykyw4igcPyxGajK8Ukx5XL/Jj6vPFqAxao29IdhkN9DibnrJeuziAKovCYklC1zjehoVry0KDxW9+lLsTfk19av+lhUY0xlj0Mt/b9CpabGFC18C9+csgukwqxJp/HtMFqUlMk79ke5dJPhAWVjfZ8oQmB9LAZ9iDAYxY7Mfeg6I/QpFpEL75MQjqepHtAWs3zEe9mRaEDltLC9XPnuALvaNo5b419ZUX/q0EZOuqjyw48gs7NMJnWhGa7KeWavLzpeh6lw8fMG5kQ7JVCO9uqxBdLB+mvlBq6jUZiWKZdoQOA7VtbxXo0J8h9xVh/X/M34q99SlNxRXh4tl+qHRuYBjvZH2mLaHDANNmNrQop8cUH1Z9WIYqE81nka4vbSzDeWLQO3BuAK9v0U9Jjyd02NNp9vnxV0Fc/VAx2t1WiNkrirH7O3UHj7v2BzFzeTHa3looBrrF+PQbPS0ZpqsmdBiJI5+0JmTuS2U4a1wh+s0pwjPryxAoTT1h/CVVeOrtUvxylg/tx/tAu7Pus8iCoiPQs3xoQkeF0QbaAXXU48VoProwRKS7XyzGus3lhs4kjFpdnQQ6u/BVUdeMZcXoM9MndDiMMU+U4L3P1b1z1DEhJV81oWOAvbwSISLdv7oMly8IoNmoQlCfe+QSf+jWT634e2J2Yd+h+MlGZTaIsiSDuhEks9tkX6iOX4m6Fqwpw/vbg6gI2mLQVGfRhE6QA9TnfvH9itCtn1rxX4rZhTZjffCMOISCGw+h9c2H0WH8YXQX5OwtWlgKdE1xlEZ5KC+V6SvKkgzqRpDMLXvi/2EkaIblimlCS3BpUQmwv7AaO/dX4xNBzg9EC0uBrimO0iiPhKrjEmnFzJrQVvRqGtukCZ3Gzrei6ZrQVvRqGtukCZ3Gzrei6ZrQVvRqGtukCR3R+TrSrAhoQpvVc1rviAhoQkeERUeaFQFNaLN6TusdEQFN6Iiw6EizIqAJbVbPab0jIhA3oSNK0ZEaAUUQ0IRWxBFaDR4ENKF5cNRSFEFAE1oRR2g1eBDQhObBUUtRBAFNaEUcoaAaplRJE9qUbtNKR0NAEzoaMjrelAhoQpvSbVrpaAhoQkdDRsebEgFNaFO6TSsdDQFN6GjI1Bev05RFQBNaWddoxRJBQBM6EdR0GWUR0IRW1jVasUQQ0IROBDVdRlkENKGVdY1WLBEEuAmdiA66jEaADQFNaDYotSAVENCEVsELWgc2BDSh2aDUglRA4L8AAAD//9+8L/YAAAAGSURBVAMAsl3WImd/c+EAAAAASUVORK5CYII=">
 <!--
   DashLens: a dashcam video player in a single HTML file.
   Copyright (c) 2026 drGrey32. Released under the MIT License (see LICENSE).
@@ -53,7 +55,8 @@
   --sh2:0 0 0 1px rgba(255,255,255,.12),0 16px 48px rgba(0,0,0,.6);
   /* surfaces on the video and the stage */
   --stage:#0d0d0d; --well:#141414; --well-a:#141414e6; --raise:#2a2a2a; --hover:#2e2e2e;
-  --over:#1a1a1ae8; --scrim:#000000b8; --scrim-strong:#000000d9; --scrim-modal:#000000aa; --black:#000; --white:#fff;
+  --over:#1a1a1ae8; --ease-out:cubic-bezier(0.2,0,0,1); --ease-in-out:cubic-bezier(0.45,0,0.55,1);
+  --plate:#000000b8; --plate-strong:#000000d9; --scrim-modal:#00000073; --black:#000; --white:#fff;
   --wa-1:#ffffff0d; --wa-2:#ffffff1f; --wa-3:#ffffff40; --wa-4:#ffffff55;
   --acc-hover:#ffc04d; --acc-tint:#ffb02022; --on-acc:#1d1400;
   /* data colours: the same values as the timeline canvas */
@@ -83,7 +86,7 @@ b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:600}
 #tilesMenu .vwarn{display:flex;gap:8px;align-items:flex-start;margin:6px 2px 2px;padding:8px 8px;border-radius:var(--r2);background:var(--panel2);border:1px solid var(--line2);color:var(--text2);font-size:var(--fs-support);line-height:1.35;max-width:210px;text-align:left;width:calc(100% - 4px)}
 #tilesMenu .vwarn:hover{border-color:var(--line3)}#tilesMenu .vwarn svg{width:15px;height:15px;flex:none;margin-top:1px}#tilesMenu .vwarn u{text-underline-offset:2px;color:var(--text);font-weight:600;display:block;margin-top:2px}
 #dataNote{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:1006;width:min(480px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line2);border-radius:var(--r4);padding:16px 20px 16px;box-shadow:var(--sh2);display:none;font-size:var(--fs-body);line-height:1.5}
-#dataNote.show{display:block;animation:dnIn .15s ease-out}
+#dataNote.show{display:block;animation:dnIn .15s var(--ease-out)}
 @keyframes dnIn{from{opacity:0}to{opacity:1}}
 #dataNote h4{margin:0 0 12px;font-size:var(--fs-section);display:flex;align-items:center;gap:8px;color:var(--text)}#dataNote h4 svg{width:20px;height:20px;flex:none}
 #dataNote .dn{display:flex;gap:12px;margin:0 0 12px;color:var(--text2)}#dataNote .dn b{color:var(--text);display:block;margin-bottom:1px}
@@ -119,7 +122,7 @@ select.btn{padding:0 6px;appearance:auto}
 #prog{display:none;align-items:center;gap:8px;font-size:var(--fs-support);color:var(--text2);white-space:nowrap;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r2);padding:6px 12px}
 #prog:hover{border-color:var(--line3)}
 #loadCard{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:1004;width:min(480px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line2);border-radius:var(--r4);padding:16px 16px 12px;box-shadow:var(--sh2);display:none}
-#loadCard.show{display:block;animation:dnIn .15s ease-out}
+#loadCard.show{display:block;animation:dnIn .15s var(--ease-out)}
 #loadCard .lh{display:flex;align-items:center;gap:8px}
 #loadCard h4{margin:0;font-size:var(--fs-section);flex:1}
 #loadCard .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line2);border-top-color:var(--text);animation:spin .8s linear infinite;flex:none}
@@ -127,7 +130,7 @@ select.btn{padding:0 6px;appearance:auto}
 #loadCard .lstep{margin:12px 0 8px;display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-body);color:var(--text2)}
 #loadCard .lstep b{color:var(--text);font-weight:600}#loadCard .lstep span{font:var(--fs-support) var(--mono);color:var(--muted);white-space:nowrap}
 #loadCard .lbar{height:7px;border-radius:var(--r1);background:var(--line2);overflow:hidden}#loadCard .lbar i{display:block;height:100%;width:100%;background:var(--text2);transform:scaleX(0);transform-origin:left;transition:transform .25s}
-#loadCard .lbar.ind i{width:35%!important;animation:ind 1.1s ease-in-out infinite}@keyframes ind{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+#loadCard .lbar.ind i{width:35%!important;animation:ind 1.1s var(--ease-in-out) infinite}@keyframes ind{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
 #loadCard p{margin:8px 0 0;font-size:var(--fs-support);color:var(--muted);line-height:1.4}
 #prog.show{display:flex}
 #prog .bar{width:90px;height:4px;border-radius:var(--r1);background:var(--line2);overflow:hidden}
@@ -175,7 +178,7 @@ body.single .tb[data-act=focus],body.single .tb[data-act=max],body.single .tb[da
 .tname{font-weight:600;font-size:var(--fs-support);white-space:nowrap;flex:none}
 .tsub{font:var(--fs-support) var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .tbtns{pointer-events:auto;margin-left:auto;display:flex;gap:4px;opacity:0;transition:opacity .15s;flex:none}
-.tile:hover .tsub{display:none}   /* the buttons need the room; the file name is also in the ⓘ panel */
+@media (hover:hover){.tile:hover .tsub{display:none}}   /* the buttons need the room; the file name is also in the ⓘ panel */
 .tile:hover .tbtns{opacity:1}
 @container (max-width:340px){.tsub{display:none}}
 .tb{width:var(--h-s);height:var(--h-s);border-radius:var(--r1);border:1px solid var(--wa-2);background:var(--over);display:grid;place-items:center;padding:0;box-shadow:var(--sh1)}
@@ -184,9 +187,9 @@ body.single .tb[data-act=focus],body.single .tb[data-act=max],body.single .tb[da
 .tb svg{width:16px;height:16px;fill:currentColor}
 .zwrap{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 .tile.zoomed .tin{cursor:grab}.tile.zoomed.panning .tin{cursor:grabbing}
-.zbadge{position:absolute;left:6px;bottom:6px;z-index:4;display:none;align-items:center;gap:6px;background:var(--scrim);border:1px solid var(--wa-2);border-radius:var(--r2);padding:4px 8px;font:600 var(--fs-support) var(--mono);color:var(--acc)}
+.zbadge{position:absolute;left:6px;bottom:6px;z-index:4;display:none;align-items:center;gap:6px;background:var(--plate);border:1px solid var(--wa-2);border-radius:var(--r2);padding:4px 8px;font:600 var(--fs-support) var(--mono);color:var(--acc)}
 .zbadge:hover{border-color:var(--acc)}.tile.zoomed .zbadge{display:flex}
-.vinfo{position:absolute;right:6px;top:38px;z-index:4;display:none;background:var(--scrim-strong);border:1px solid var(--wa-2);border-radius:var(--r3);padding:8px 12px;font:var(--fs-support)/1.55 var(--mono);color:var(--text2);max-width:calc(100% - 12px);max-height:calc(100% - 46px);overflow:auto}
+.vinfo{position:absolute;right:6px;top:38px;z-index:4;display:none;background:var(--plate-strong);border:1px solid var(--wa-2);border-radius:var(--r3);padding:8px 12px;font:var(--fs-support)/1.55 var(--mono);color:var(--text2);max-width:calc(100% - 12px);max-height:calc(100% - 46px);overflow:auto}
 .vinfo.show{display:block}.vinfo table{border-collapse:collapse}.vinfo td{padding:0 8px 0 0;white-space:nowrap;vertical-align:top}.vinfo td:first-child{color:var(--muted)}
 .vinfo .tbs{display:inline-flex;align-items:center;vertical-align:middle;width:auto;height:22px;padding:0 8px;font:600 var(--fs-support) var(--mono);border:1px solid var(--wa-2);margin-right:4px;background:var(--wa-1)}
 .vinfo .tbs:hover{border-color:var(--acc)}
@@ -194,20 +197,20 @@ body.single .tb[data-act=focus],body.single .tb[data-act=max],body.single .tb[da
 .sph{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;touch-action:none}.sph:active{cursor:grabbing}
 .tile.is360 .vwrap{opacity:0}.tile.is360 .zbadge{display:none!important}
 .tile:not(.can360) .tb[data-act=s360]{display:none}
-.sphbar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;display:none;gap:4px;width:max-content;max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center;padding:4px;background:var(--scrim);border-radius:var(--r2);opacity:0;transition:opacity .15s}
+.sphbar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;display:none;gap:4px;width:max-content;max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center;padding:4px;background:var(--plate);border-radius:var(--r2);opacity:0;transition:opacity .15s}
 .tile.is360 .sphbar{display:flex}.tile:not(.dfe) .sphbar .swp{display:none}.tile.is360:hover .sphbar,.sphbar:focus-within{opacity:1}
 .sphbar .btn{height:var(--h-s);padding:0 8px;font-size:var(--fs-support)}.sphbar .btn.on{border-color:var(--acc);color:var(--acc)}
 body.vidonly.idle .sphbar{opacity:0!important}
 .tmsg{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:var(--muted);font-size:var(--fs-support);padding:20px;pointer-events:none;z-index:2}
 .tmsg.show{display:grid}
-.tmsg span{background:var(--scrim);padding:6px 12px;border-radius:var(--r2)}
+.tmsg span{background:var(--plate);padding:6px 12px;border-radius:var(--r2)}
 .tile.dragging{opacity:.75;z-index:999!important;pointer-events:none}
 .tile.drop .tin{outline:2px dashed var(--acc);outline-offset:-2px}
 #banner{position:absolute;left:10px;right:10px;top:10px;z-index:1001;display:none;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line2);border-left:4px solid var(--red);color:var(--text);padding:8px 8px 8px 16px;border-radius:var(--r3);font-size:var(--fs-body);box-shadow:var(--sh2)}
 #banner.show{display:flex}#banner span{flex:1}
 canvas.fill{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mapbtns{position:absolute;right:6px;top:40px;display:flex;flex-direction:column;gap:4px;z-index:3}
-.mapattr{position:absolute;right:6px;bottom:3px;max-width:60%;z-index:3;text-align:right;font-size:var(--fs-caption);color:var(--text2);background:var(--scrim);padding:0 4px;border-radius:var(--r1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
+.mapattr{position:absolute;right:6px;bottom:3px;max-width:60%;z-index:3;text-align:right;font-size:var(--fs-caption);color:var(--text2);background:var(--plate);padding:0 4px;border-radius:var(--r1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
 .mapattr[hidden]{display:none}
 /* ---------- empty state ---------- */
 #empty{position:absolute;inset:0;display:grid;place-items:center;z-index:5}
@@ -261,7 +264,7 @@ input[type=range]{accent-color:var(--acc)}
 #vol::-moz-range-track{height:4px;border-radius:var(--r1);background:var(--line3)}#vol::-moz-range-progress{height:4px;border-radius:var(--r1);background:var(--acc)}
 #vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--text);border:0;box-shadow:0 0 0 1px #0006;transition:transform .1s}
 #vol::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--text);border:0}
-#vol:hover::-webkit-slider-thumb,#vol:focus-visible::-webkit-slider-thumb,#vol:active::-webkit-slider-thumb{transform:scale(1.25)}
+#vol:focus-visible::-webkit-slider-thumb,#vol:active::-webkit-slider-thumb{transform:scale(1.25)}@media (hover:hover){#vol:hover::-webkit-slider-thumb{transform:scale(1.25)}}
 #vol:focus-visible{outline-offset:2px}
 /* ---------- panels ---------- */
 .drawer{position:fixed;top:50px;right:0;bottom:0;width:min(480px,100vw);background:var(--bg2);border-left:1px solid var(--line2);z-index:2000;transform:translateX(105%);transition:transform .2s;overflow:auto;padding:16px 16px 48px;box-shadow:var(--sh2)}
@@ -314,7 +317,8 @@ pre#diag{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
 .menu.show{display:block}
 .menu label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:var(--r1);}
 .menu label:hover{background:var(--panel2)}
-.modal{position:fixed;inset:0;background:var(--scrim-modal);z-index:3000;display:none;place-items:center}
+dialog{color:inherit;margin:0;padding:0;border:0;max-width:none;max-height:none;inset:auto;overflow:visible}dialog::backdrop{background:transparent}
+.modal{position:fixed;inset:0;width:100%;height:100%;background:var(--scrim-modal);z-index:3000;display:none;place-items:center}
 .modal.show{display:grid}
 .modal .box{width:min(640px,100vw - 32px);max-height:calc(100dvh - 64px);overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r4);padding:20px 24px}
 .modal h2{margin:0 0 12px;font-size:var(--fs-title)}
@@ -353,7 +357,7 @@ body.vidonly #stage{background:var(--black)}
 body.vidonly.idle,body.vidonly.idle *{cursor:none!important}
 body.vidonly.idle .tile .tb{opacity:0!important}
 #voHud,#vbar{display:none}
-body.vidonly #voHud.on{display:block;position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:6;padding:6px 12px;border-radius:var(--r2);background:var(--scrim);color:var(--white);font:600 var(--fs-section)/1.3 var(--mono);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
+body.vidonly #voHud.on{display:block;position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:6;padding:6px 12px;border-radius:var(--r2);background:var(--plate);color:var(--white);font:600 var(--fs-section)/1.3 var(--mono);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
 #voHud small{font:400 var(--fs-support) var(--mono);color:var(--muted);margin-right:8px}#voHud span{margin-left:16px}
 body.vidonly #vbar{display:flex;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:7;align-items:center;gap:12px;padding:6px 8px 6px 6px;background:var(--well-a);border:1px solid var(--line2);border-radius:var(--r3);transition:opacity .2s}
 body.vidonly.idle #vbar{opacity:0;pointer-events:none}
@@ -361,7 +365,7 @@ body.vidonly.idle #vbar{opacity:0;pointer-events:none}
 #vbProg{position:relative;width:280px;height:20px;touch-action:none}
 #vbProg::before{content:'';position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line2)}
 #vbProg i{position:absolute;left:0;top:9px;height:2px;width:100%;background:var(--acc);transform-origin:left;transform:scaleX(0)}
-#osd{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:60;padding:8px 16px;border-radius:var(--r3);background:var(--scrim-strong);color:var(--white);font:600 var(--fs-section)/1.3 var(--sans);pointer-events:none;opacity:0;transition:opacity .2s}
+#osd{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:60;padding:8px 16px;border-radius:var(--r3);background:var(--plate-strong);color:var(--white);font:600 var(--fs-section)/1.3 var(--sans);pointer-events:none;opacity:0;transition:opacity .2s}
 #osd.show{opacity:1;transition:none}body.vidonly #osd{top:72px}
 body.vidonly.vohud .tile .tbar{top:56px}
 #allHid{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);margin:0;color:var(--muted);font-size:var(--fs-body)}#allHid[hidden]{display:none}
@@ -452,17 +456,17 @@ body.vidonly.vohud .tile .tbar{top:56px}
     <p id="allHid" hidden>All views are hidden. Open <b>Edit layout</b> to show them again.</p>
     <div id="voHud" aria-hidden="true"></div>
     <div id="vbar" role="toolbar" aria-label="Videos only"><button class="btn ib" id="vbPlay" aria-label="Play or pause (Space)" title="Play or pause (Space)"></button><span id="vbTime"></span><div id="vbProg" aria-hidden="true"><i></i></div><button class="btn" id="vbHud" aria-pressed="true" title="Show the time and speed on the video">Time and speed</button><button class="btn" id="vbExit" title="Back to the full app (Esc)">Exit</button></div>
-    <div id="tips" role="dialog" aria-label="Quick tips"><h4>Quick tips</h4><ul>
+    <dialog id="tips" aria-label="Quick tips"><h4>Quick tips</h4><ul>
       <li><b>Drag the timeline</b> to move through every camera at once.</li>
       <li><b>Ctrl + wheel</b> zooms the timeline.</li>
       <li><b>Space</b> or <b>K</b> plays and pauses; <b>← →</b> move 5 s, <b>J L</b> 10 s; <b>, .</b> step one frame; <b>E</b> goes to the next event.</li>
       <li><b>Scroll on a video</b> to zoom in; <b>double-click</b> a camera to make it the main camera.</li>
       <li>Hover a camera for mirror, flip, snapshot and <b>ⓘ clip details</b>.</li>
       <li>Press <b>?</b> for all shortcuts.</li></ul>
-      <button class="btn primary" id="bTipsX">Got it</button></div>
+      <button class="btn primary" id="bTipsX">Got it</button></dialog>
     <div id="loadCard" role="status" aria-live="polite"><div class="lh"><span class="spin"></span><h4>Loading your footage…</h4><button class="btn" id="bLoadCancel">Cancel</button><button class="btn" id="bLoadHide" title="Keep loading in the background">Hide</button></div>
       <div class="lstep"><b id="ldStep"></b><span id="ldCnt"></span></div><div class="lbar" id="ldBar"><i></i></div><p id="ldNote"></p></div>
-    <div id="dataNote" role="dialog" aria-label="Missing data"></div>
+    <dialog id="dataNote" aria-label="Missing data"></dialog>
     <div id="msgBox" role="alert" tabindex="-1" aria-labelledby="msgH" hidden><span class="mi"></span><div class="mt"><h2 id="msgH">There is a problem</h2><b id="msgT"></b><p id="msgP"></p><div class="ma" id="msgA"></div></div><button class="btn ib" id="bMsgX" aria-label="Close this message" title="Close"></button></div>
     <div id="sumCard" role="status" hidden><div class="sh"><b>Footage loaded</b><button class="btn ib" id="bSumX" aria-label="Close the summary" title="Close"></button></div><ul id="sumList"></ul><div class="sa"><button class="btn" id="bSumDet">Show the files</button></div></div>
     <div id="banner"><span id="bannerT"></span><button class="btn ib" id="bBannerX" title="Dismiss"></button></div>
@@ -569,7 +573,7 @@ body.vidonly.vohud .tile .tbar{top:56px}
   <ol id="evRows"></ol>
   <section id="pinSec"><h3>Your pins</h3><p class="sdesc">Mark moments with P or the Pin button. Each pin can have a note. Pins go into the incident summary, and they are kept for the next time you open this footage.</p><ol id="pinRows"></ol></section>
 </aside>
-<div class="modal" id="evdModal" role="dialog" aria-modal="true" aria-labelledby="evdH"><div class="box" style="width:min(480px,100vw - 32px)">
+<dialog class="modal" id="evdModal" aria-labelledby="evdH"><div class="box" style="width:min(480px,100vw - 32px)">
   <h2 id="evdH" tabindex="-1">Save evidence</h2>
   <p class="note">Your original files are never changed. Each export is a new file.</p>
   <section class="esec"><h3>Evidence package</h3>
@@ -602,24 +606,24 @@ body.vidonly.vohud .tile .tbar{top:56px}
     <div class="mfoot"><button class="btn" id="bCsvGo">Save the telemetry table (CSV)</button></div>
   </section>
   <div class="mfoot"><button class="btn" id="bEvdX">Close</button></div>
-</div></div>
-<div class="modal" id="savedModal" role="dialog" aria-modal="true" aria-labelledby="savedH"><div class="box" style="width:min(640px,100vw - 32px);padding:0">
+</div></dialog>
+<dialog class="modal" id="savedModal" aria-labelledby="savedH"><div class="box" style="width:min(640px,100vw - 32px);padding:0">
   <div style="padding:24px 24px 8px"><div style="display:flex;align-items:center;gap:12px"><span class="okdot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2 id="savedH" style="margin:0">Your evidence is saved</h2></div>
   <p class="note" id="savedTxt" style="margin:12px 0 0"></p></div>
   <ul id="savedList"></ul>
   <div class="savedlock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>The files on your SD card were not changed.</span></div>
   <div class="mfoot" style="padding:4px 24px 24px"><button class="btn" id="bSavedSum">Open the summary</button><button class="btn primary" id="bSavedX">Done</button></div>
-</div></div>
+</div></dialog>
 <div class="menu" id="tilesMenu"></div>
-<div class="modal" id="detModal" role="dialog" aria-modal="true" aria-labelledby="detH"><div class="box">
+<dialog class="modal" id="detModal" aria-labelledby="detH"><div class="box">
   <h2 id="detH">What DashLens did with your files</h2><p class="note">Your files on disk are never changed. These lists only describe what is shown on the timeline.</p>
   <div id="detBody"></div>
-  <div class="mfoot"><button class="btn" id="bDetX">Close</button></div></div></div>
+  <div class="mfoot"><button class="btn" id="bDetX">Close</button></div></div></dialog>
 
-<div class="modal" id="repModal" role="alertdialog" aria-labelledby="repH"><div class="box" style="width:min(320px,100vw - 32px)">
+<dialog class="modal" id="repModal" role="alertdialog" aria-labelledby="repH"><div class="box" style="width:min(320px,100vw - 32px)">
   <h2 id="repH">Replace the current footage?</h2><p class="note" id="repTxt"></p>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="bRepNo">Cancel</button><button class="btn primary" id="bRepYes">Replace</button></div></div></div>
-<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpH"><div class="box">
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="bRepNo">Cancel</button><button class="btn primary" id="bRepYes">Replace</button></div></div></dialog>
+<dialog class="modal" id="helpModal" aria-labelledby="helpH"><div class="box">
   <h2 id="helpH">Keyboard shortcuts</h2>
   <input type="search" id="keyQ" class="keyq" placeholder="Search, for example: zoom, event, frame" aria-label="Search the shortcuts">
   <div class="keys" id="keyList">
@@ -664,7 +668,7 @@ body.vidonly.vohud .tile .tbar{top:56px}
   • Audio plays from one camera, picked in the speaker menu. While you drag the timeline you hear short snippets at the scrub position. Audio is muted above 4×.<br>
   • 8× and 16× use keyframe stepping, so four 4K streams do not overload the decoder.</p>
   <div style="text-align:right;margin-top:12px"><button class="btn" id="bHelpX">Close</button></div>
-</div></div>
+</div></dialog>
 
 <div id="toast" role="status" aria-live="polite"></div><div id="osd" aria-hidden="true"></div><div id="tip" role="tooltip" hidden></div>
 <input type="file" id="inDir" webkitdirectory multiple hidden>
@@ -772,7 +776,7 @@ const chLabel=k=>{const c=chCfg(k);if(c.label)return /^[A-D]$/.test(k)?`${c.labe
 /* =====================================================================
    Library model
    ===================================================================== */
-const VERSION='1.9.8';   // semantic version: major.minor.patch, bumped with every release
+const VERSION='1.9.9';   // semantic version: major.minor.patch, bumped with every release
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const HEVC_OK=(()=>{try{const v=document.createElement('video');return !!(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')||v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'))}catch(e){return false}})();
 const VIDEO_EXT=/\.(mp4|mov|m4v|mkv|webm|ts|avi|mts|insv)$/i, SIDE_EXT=/\.(nmea|gps|gpx|3gf|txt|log)$/i;
@@ -1276,7 +1280,7 @@ async function readSegTelemetry(seg,job,pick){
   const ac=out.filter(s=>s&&s.acc);if(ac.length>3){const f=ac[0].acc;if(ac.every(s=>s.acc[0]===f[0]&&s.acc[1]===f[1]&&s.acc[2]===f[2]))ac.forEach(s=>s.acc=null)}
   // no G-sensor in the known spots: find where this camera keeps it (once), then read it from every block
   if(!out.some(s=>s&&s.acc)){
-    if(L.accLay===undefined&&raws.filter(Boolean).length>=15){L.accLay=detectAccel(raws,out);L.tele.accNote=L.accLay?`found in GPS blocks at byte ${L.accLay.off} (${L.accLay.type}, ${L.accLay.k} reading${L.accLay.k>1?'s':''} per block, record ${L.accLay.stride} B, raw |g| ≈ ${L.accLay.M.toFixed(1)})`:'searched GPS blocks: no accelerometer pattern found'}
+    if(L.accLay===undefined&&raws.filter(Boolean).length>=15){L.accLay=detectAccel(raws,out);L.tele.accNote=L.accLay?`found in GPS blocks at byte ${L.accLay.off} (${L.accLay.type}, ${L.accLay.k} ${pl(L.accLay.k,'reading')} per block, record ${L.accLay.stride} B, raw |g| ≈ ${L.accLay.M.toFixed(1)})`:'searched GPS blocks: no accelerometer pattern found'}
     if(L.accLay)for(let i=0;i<n;i++){const b=raws[i];if(!b)continue;const a=extractAcc(b,L.accLay);if(a){if(!out[i])out[i]={fam:'raw'};out[i].accs=a}}
   }
   return out;
@@ -1442,7 +1446,7 @@ const NET={n:0,hosts:new Map()};
 try{new PerformanceObserver(l=>{for(const e of l.getEntries()){if(!/^https?:/.test(e.name))continue;NET.n++;let h='';try{h=new URL(e.name).host}catch(x){}NET.hosts.set(h,(NET.hosts.get(h)||0)+1)}syncPriv()}).observe({type:'resource',buffered:true})}catch(e){}
 function syncPriv(){if($('#privNow'))privNow()}
 function privNow(){const hs=[...NET.hosts].map(([h,n])=>`${h} (${fmtN(n)})`).join(', ');
-  $('#privNow').innerHTML=NET.n?`Since this page opened: ${fmtN(NET.n)} request${NET.n>1?'s':''}, all for map pictures, to ${hs}. They contain only the map area, not your video.`:`Since this page opened: no internet requests.`}
+  $('#privNow').innerHTML=NET.n?`Since this page opened: ${fmtN(NET.n)} ${pl(NET.n,'request')}, all for map pictures, to ${hs}. They contain only the map area, not your video.`:`Since this page opened: no internet requests.`}
 // errors and blocked actions: on the screen until the user closes them
 function showMsg(title,text,actions){const b=$('#msgBox');$('.mi',b).innerHTML=IC_WARN;$('#msgT').textContent=title;$('#msgP').textContent=text||'';
   const a=$('#msgA');a.innerHTML='';for(const [lab,fn,primary] of actions||[]){const x=el('button','btn'+(primary?' primary':''),lab);x.onclick=()=>{hideMsg();fn()};a.appendChild(x)}
@@ -1553,7 +1557,7 @@ async function ingest(items,replace){
   if(replace)S.cancel=false;const vids=[],side=[];
   for(const it of items){const n=it.file.name;if(n.startsWith('.')||n.startsWith('._'))continue;if(VIDEO_EXT.test(n))vids.push(it);else if(SIDE_EXT.test(n))side.push(it)}
   if(!vids.length){progress(null);showMsg('No dashcam videos found',
-    `There are no .MP4 or .MOV files in ${items.length?'what you opened':'this folder'}${side.length?` (only ${side.length} GPS or text file${side.length>1?'s':''})`:''}. Choose the folder that holds the Normal, Event and Parking folders, or the whole SD card.`,[['Open another folder',()=>confirmReplace(pickFolder),true]]);return}
+    `There are no .MP4 or .MOV files in ${items.length?'what you opened':'this folder'}${side.length?` (only ${side.length} GPS or text ${pl(side.length,'file')})`:''}. Choose the folder that holds the Normal, Event and Parking folders, or the whole SD card.`,[['Open another folder',()=>confirmReplace(pickFolder),true]]);return}
   if(replace){S.loadHidden=false;hideMsg();$('#sumCard').hidden=true}
   if(replace&&vids.length){pause();resetLibrary();EX.inT=EX.outT=null;S.incHidden=true;const ic=$('#incCard');ic.hidden=true;ic._k=null}
   const known=new Set(L.segs.map(s=>s.path+'|'+s.file.size));let fresh=[];let nv=0,lastY=performance.now();
@@ -2331,7 +2335,8 @@ function adaptUI(){const one=L.keys.length<=1,noGps=L.teleDone&&!L.G;$('#hud').s
   document.body.classList.toggle('single',one);$('#hud').classList.toggle('nogps',noGps);
   $('#audSel').classList.toggle('hide',one);
   const lg=$('#legend');if(lg){const has=c=>L.segs.some(x=>x.cat===c);for(const sp of lg.children){const k=sp.dataset.k;sp.classList.toggle('hide',(k==='speed'&&noGps)||(k==='mark'&&L.teleDone&&!L.A)||(k==='parking'&&!has('parking'))||(k==='event'&&!has('event'))||(k==='gap'&&L.spans.length<2&&L.segs.length>0))}}}
-const plural=(n,a,b)=>`${fmtN(n)} ${n===1?a:(b||a+'s')}`;
+const PLR=new Intl.PluralRules('en'),pl=(n,a,b)=>PLR.select(n)==='one'?a:(b||a+'s');
+const plural=(n,a,b)=>`${fmtN(n)} ${pl(n,a,b)}`;
 // what was loaded, and what the app changed for the user; it stays until closed
 function loadSummary(stopped){const n=L.keys.length,ev=evList(),nd=L.dupes.hidden.length,mv=L.segs.filter(s=>s.corr).length,m=missingData(),it=[];
   it.push(`${plural(L.spans.length,'drive')}, ${plural(n,'camera')}${n>1?' ('+L.keys.map(chLabel).join(', ')+')':''}`);
@@ -2370,7 +2375,7 @@ function buildTilesMenu(){const m=$('#tilesMenu');const n=L.keys.length;
   const md=missingData();if(md.gps||md.acc){const n=el('button');n.className='vwarn';
     n.innerHTML=IC_WARN+'<span>'+(md.gps&&md.acc?'No GPS or G-sensor data':md.gps?'No GPS data':'No G-sensor data')+' in these files, so '+(md.gps&&md.acc?'the map and G-sensor are':md.gps?'the map is':'the G-sensor is')+' hidden.<u>Why?</u></span>';
     n.onclick=e=>{e.stopPropagation();m.classList.remove('show');showDataNote()};m.appendChild(n)}
-  const f=el('div');f.innerHTML=`<hr><div class="mrow"><button class="btn" id="bLayUndo" title="Undo (Ctrl + Z)">${IC.undo}<span>Undo</span></button><button class="btn" id="bLayReset">Reset layout</button></div><div class="mnote">Drag a camera’s label onto another camera to swap them, or drag the thin lines to resize. ${n?`This layout is remembered for footage with ${n} camera${n>1?'s':''}.`:''}</div>`;m.appendChild(f);
+  const f=el('div');f.innerHTML=`<hr><div class="mrow"><button class="btn" id="bLayUndo" title="Undo (Ctrl + Z)">${IC.undo}<span>Undo</span></button><button class="btn" id="bLayReset">Reset layout</button></div><div class="mnote">Drag a camera’s label onto another camera to swap them, or drag the thin lines to resize. ${n?`This layout is remembered for footage with ${n} ${pl(n,'camera')}.`:''}</div>`;m.appendChild(f);
   $('#bLayUndo').onclick=e=>{e.stopPropagation();layUndo()};$('#bLayReset').onclick=e=>{e.stopPropagation();layReset()};syncUndo()}
 
 /* ---------- tile interactions ---------- */
@@ -2820,7 +2825,7 @@ function updateDiag(full){
    if(D.hidden.length){lines.push(`Duplicate copies hidden from the timeline: ${D.hidden.length} (files on disk are not changed)`);lst(D.hidden,'copy of')}
    if(D.edited.length){lines.push(`Possible edited copies, kept: ${D.edited.length} (same name and time, but a different recording clock inside the file)`);lst(D.edited,'compare with')}}
   {const f=new Map();for(const x of L.segs){const d=x.path.split('/').slice(0,-1).join('/')||'(top level)';f.set(d,(f.get(d)||0)+1)}
-   lines.push('Folders:');for(const [d,n] of [...f].sort((a,b)=>a[0].localeCompare(b[0])))lines.push(`  ${d}  ${n} clip${n>1?'s':''}`);
+   lines.push('Folders:');for(const [d,n] of [...f].sort((a,b)=>a[0].localeCompare(b[0])))lines.push(`  ${d}  ${n} ${pl(n,'clip')}`);
    const tc={},cc2={};for(const x of L.segs){tc[x.tsrc||'?']=(tc[x.tsrc||'?']||0)+1;cc2[x.chSrc||'default']=(cc2[x.chSrc||'default']||0)+1}
    const TS={name:'file name',mp4:'time inside the MP4',file:'file modified time','mp4+seq':'MP4 time, re-sequenced','file+seq':'modified time, re-sequenced',none:'unknown'},CS={name:'file name',content:'picture size and timing',default:'single camera'};
    lines.push('Clip times from: '+Object.entries(tc).map(([k,v])=>`${TS[k]||k} ×${v}`).join(', '));
@@ -2929,6 +2934,21 @@ function markChanged(){for(const [sel,k] of SETROW){const e=$(sel);if(!e)continu
 // Panels: when one opens, remember the control that opened it; when it closes, put the focus back there.
 // Dialogs keep the Tab key inside them. Closed drawers are inert, so Tab does not go into them.
 let focKbd=[];   // the last two controls that had keyboard focus
+function dialogLayers(){   // toasts, tooltips and problem messages show above an open modal (the top layer)
+  const top=[...$$('dialog.modal[open]')].pop();for(const id of ['#toast','#tip']){const el=$(id),h=top||document.body;if(el.parentNode!==h)h.appendChild(el)}
+  const mb=$('#msgBox');if(!mb._home)mb._home=mb.parentNode;const h=top||mb._home;if(mb.parentNode!==h)h.appendChild(mb)}
+function bindDialogs(){for(const d of $$('dialog')){const modal=d.classList.contains('modal');
+  const sync=()=>{const on=d.classList.contains('show');
+    if(on&&!d.open){const a=document.activeElement;d._kb=d._opener||null;const bx=d.querySelector('.box'),st=bx?bx.scrollTop:0;try{modal?d.showModal():d.show()}catch(e){}
+      // the code may have put the focus in the dialog before it opened (on its title): keep it there, and keep the scroll
+      if(modal&&a&&d.contains(a)&&document.activeElement!==a){a.focus({preventScroll:true});if(bx)bx.scrollTop=st}
+      // a card opens without taking the focus (Space must still play the video)
+      if(!modal&&d.contains(document.activeElement)){if(a&&a!==document.body&&a.isConnected)a.focus({preventScroll:true});else document.activeElement.blur()}}
+    // on close only a keyboard user gets the focus back; after a mouse click, Space and the arrow keys must still move the video
+    else if(!on&&d.open){const kb=d._kb;d._kb=null;d.close();if(kb&&kb.isConnected&&kb.offsetParent!==null)kb.focus({preventScroll:true});else{const a=document.activeElement;if(a&&a!==document.body&&!d.contains(a))a.blur()}}
+    if(modal)dialogLayers()};
+  new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['class']});
+  d.addEventListener('cancel',e=>{e.preventDefault();if(!(d.id==='evdModal'&&EX.run))d.classList.remove('show')});sync()}}
 function bindFocus(){document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches(':focus-visible'))focKbd=[t,focKbd[0]]},true);
   const panels=[...$$('.modal'),...$$('.drawer'),$('#tilesMenu')].filter(Boolean);
   for(const el of panels){if(el.classList.contains('drawer'))el.inert=!el.classList.contains('show');let was=el.classList.contains('show');
@@ -2938,6 +2958,7 @@ function bindFocus(){document.addEventListener('focusin',e=>{const t=e.target;if
         if(el.classList.contains('modal'))setTimeout(()=>{if(el.classList.contains('show')&&!el.contains(document.activeElement)){const f=el.querySelector('[autofocus],input:not([disabled]):not([type=hidden]),button.primary:not([disabled]),button:not([disabled])');if(f)f.focus()}},0)}
       else{const a=document.activeElement,o=el._opener;el._opener=null;if((!a||a===document.body||el.contains(a))&&o&&o.isConnected&&!o.closest('[inert]')&&o.offsetParent!==null)o.focus({preventScroll:true})}
     }).observe(el,{attributes:true,attributeFilter:['class']})}
+  bindDialogs();   // after the observers above, so that they see the opener before the dialog takes the focus
   document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const m=[...$$('.modal.show')].pop();if(!m)return;
     const f=[...m.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;
     const i=f.indexOf(document.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===f.length-1||i<0)){e.preventDefault();f[0].focus()}},true)}
@@ -2968,7 +2989,7 @@ function cancelLoad(){const k=S.loadKind;S.cancel=true;progress(null);
   if(k==='index'||k==='look'||k==='gps'){L.job++;L.teleDone=true;rebuildModel();applyLayout();adaptUI();TL.dirty=true;loadSummary(true)}}
 // ask before replacing footage that is already loaded
 function confirmReplace(go,n){if(!L.segs.length){go();return}
-  const m=$('#repModal');$('#repTxt').textContent=`The ${L.segs.length} clip${L.segs.length>1?'s':''} on the timeline now will be closed and replaced${n?` by the ${n} file${n>1?'s':''} you dropped`:''}. Your layout and settings are kept.`;
+  const m=$('#repModal');$('#repTxt').textContent=`The ${L.segs.length} ${pl(L.segs.length,'clip')} on the timeline now will be closed and replaced${n?` by the ${n} ${pl(n,'file')} you dropped`:''}. Your layout and settings are kept.`;
   $('#bRepYes').onclick=()=>{m.classList.remove('show');go()};m.classList.add('show');$('#bRepYes').focus()}
 async function pickFolder(){
   if(window.showDirectoryPicker&&!IN_FRAME){try{const h=await window.showDirectoryPicker({mode:'read',id:'dashcam'});S.loadHidden=false;S.cancel=false;progress('scan',null);const out=[];await walkHandle(h,h.name+'/',out);progress(null);await ingest(out,true);return}catch(e){progress(null);if(e&&e.name==='AbortError')return;console.warn(e)}}

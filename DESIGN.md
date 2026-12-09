@@ -118,6 +118,13 @@ The timeline is the centre of the product.
 - **No work at rest** (HighBar PLAT-39). The drawing loop runs only while something plays, moves or changes, and for
   1.5 s after input. At rest the page asks for at most one frame a second for the readouts.
 - **The arrow cursor on controls** (HighBar PLAT-06). The hand is only for links.
+- **Dialogs are `<dialog>` elements** (HighBar PLAT-44). A dialog opens with `showModal()`: the page behind it takes no
+  clicks and no focus, and Esc closes it. Toasts, tooltips and problem messages move into the open dialog, so they
+  stay on top. The tips card and the missing-data card open with `show()` and do not take the focus (Space must still
+  play the video). When a dialog closes, only a keyboard user gets the focus back.
+- **One scrim** (HighBar SURF-14): black at 45 % behind a dialog. The darker layers under text on the video (72 % and
+  85 %) are plates (`--plate`, `--plate-strong`), not scrims: they keep the text readable on any picture.
+- **Plurals from `Intl.PluralRules`** (HighBar COPY-22), with `pl()` and `plural()`; never `n>1?'s':''`.
 - **Calm reflow** [BI-46, BI-47]. While a panel is dragged, show its landing place at once. Move the other panels
   only after the pointer rests for about 0.25 s, move only the panels in the way, and swap first.
 - **Undo for each change, and "Reset layout"** [BI-45, OBD-6]. A panel can never get lost off the screen, and a

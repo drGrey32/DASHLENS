@@ -2,250 +2,118 @@
   "deviations": [],
   "accepted": [
     {
-      "check": "app-icon-set",
-      "file": "index.html",
-      "contains": "The page head does not link: 32 px ICO favicon (/favicon.ico",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
       "check": "color-scheme",
       "file": "index.html",
       "contains": "The project has no prefers-color-scheme query, no color-sche",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "scrim-alpha",
-      "file": "index.html",
-      "contains": "Scrim #000000b8 on token --scrim has alpha 0.72. Use one scr",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "scrim-alpha",
-      "file": "index.html",
-      "contains": "Scrim #000000d9 on token --scrim-strong has alpha 0.85. Use ",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "scrim-alpha",
-      "file": "index.html",
-      "contains": "Scrim #000000aa on token --scrim-modal has alpha 0.67. Use o",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "ease-keyword",
-      "file": "index.html",
-      "contains": "CSS keyword \"ease-out\" in animation. Use the curve tokens (f",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "ease-keyword",
-      "file": "index.html",
-      "contains": "CSS keyword \"ease-out\" in animation. Use the curve tokens (f",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "ease-keyword",
-      "file": "index.html",
-      "contains": "CSS keyword \"ease-in-out\" in animation. Use the curve tokens",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "hover-media",
-      "file": "index.html",
-      "contains": "Hover effect on \".tile:hover .tsub\" changes more than colour",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "hover-media",
-      "file": "index.html",
-      "contains": "Hover effect on \"#vol:hover::-webkit-slider-thumb,#vol:fo\" c",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "dialog-element",
-      "file": "index.html",
-      "contains": "<div role=\"dialog\">. Build the dialog on <dialog> and open i",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "dialog-element",
-      "file": "index.html",
-      "contains": "<div role=\"dialog\">. Build the dialog on <dialog> and open i",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "dialog-element",
-      "file": "index.html",
-      "contains": "<div role=\"dialog\">. Build the dialog on <dialog> and open i",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "dialog-element",
-      "file": "index.html",
-      "contains": "<div role=\"dialog\">. Build the dialog on <dialog> and open i",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "dialog-element",
-      "file": "index.html",
-      "contains": "<div role=\"dialog\">. Build the dialog on <dialog> and open i",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "dialog-element",
-      "file": "index.html",
-      "contains": "<div role=\"alertdialog\">. Build the dialog on <dialog> and o",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "dialog-element",
-      "file": "index.html",
-      "contains": "<div role=\"dialog\">. Build the dialog on <dialog> and open i",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "plural-binary",
-      "file": "index.html",
-      "contains": "Binary plural \">1?'s':''\". Use Intl.PluralRules or an ICU me",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "plural-binary",
-      "file": "index.html",
-      "contains": "Binary plural \">1?'s':''\". Use Intl.PluralRules or an ICU me",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "plural-binary",
-      "file": "index.html",
-      "contains": "Binary plural \">1?'s':''\". Use Intl.PluralRules or an ICU me",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "one dark theme on purpose: it is right for video review (DESIGN.md, \"The dark theme stays\")"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"600 12px \"IBM Plex Sans\",system-ui\". U",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"28px \"IBM Plex Sans\",system-ui\". Use …",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"600 20px \"IBM Plex Sans\",system-ui\". U",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "plural-binary",
-      "file": "index.html",
-      "contains": "Binary plural \">1?'s':''\". Use Intl.PluralRules or an ICU me",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"12px \"IBM Plex Sans\",system-ui\". Use …",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"12px \"IBM Plex Sans\",system-ui\". Use …",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"12px \"IBM Plex Sans\",system-ui\". Use …",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"12px \"IBM Plex Sans\",system-ui\". Use …",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"600 14px \"IBM Plex Sans\",system-ui\". U",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"600 14px \"IBM Plex Sans\",system-ui\". U",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"12px \"IBM Plex Sans\",system-ui\". Use …",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"600 12px \"IBM Plex Sans\",system-ui\". U",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"600 12px \"IBM Plex Sans\",system-ui\". U",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"600 12px \"IBM Plex Sans\",system-ui\". U",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"12px \"IBM Plex Sans\",system-ui\". Use …",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"12px \"IBM Plex Sans\",system-ui\". Use …",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"12px \"IBM Plex Sans\",system-ui\". Use …",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"12px \"IBM Plex Sans\",system-ui\". Use …",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "plural-binary",
-      "file": "index.html",
-      "contains": "Binary plural \">1?'s':''\". Use Intl.PluralRules or an ICU me",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "plural-binary",
-      "file": "index.html",
-      "contains": "Binary plural \">1?'s':''\". Use Intl.PluralRules or an ICU me",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"#keyList kbd,[title*=\"Ctrl + \"],[data-",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
+      "why": "not interface text: a font name in canvas code or a CSS selector, where straight quotes are syntax (checked 2026-12-09)"
     }
   ]
 }
