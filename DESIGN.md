@@ -47,6 +47,10 @@ Fewer choices at each step (Hick's law) [INT-28].
   - Never block the page for long: give it time to draw at least every 35 ms while the file list is read.
   - Map tiles: open the connection while the clips are read, ask for the visible photo tiles first (from the centre
     out), then the labels, then the tiles around the view; a low-zoom tile fills the view at once.
+- **A file that cannot be read is reported, never guessed** (HighBar G2, G3). Its length is unknown, so the timeline
+  shows it as a short grey cross-hatched mark with a dashed outline ("Cannot read the file" in the key and the hover
+  card), never as a recording of a guessed length. The "Footage loaded" card says "Cannot read 1 file" and opens the
+  list with the cause and the fix. A playback error always gives a fix.
 - **Say what the app changed for the user** [FLOW-1, INT-15]. "Corrected the time of 3 clips" and "31 duplicates
   hidden" open to the list of the files concerned.
 
@@ -66,7 +70,7 @@ The timeline is the centre of the product.
   the peak g and the speed. This is the owner's main need after an incident.
 - **Telemetry on the same time axis** [R]. Speed and G-force are lanes of the timeline, with their names in the lane.
 - **Show the frame under the pointer** [R]. Hovering over the timeline shows a picture of that frame and its time.
-- **Overview strip** [R] (DaVinci Resolve's Cut page). A 20 px strip above the timeline shows all the footage: drives,
+- **Overview strip** [R] (DaVinci Resolve's Cut page). A 24 px strip above the timeline shows all the footage: drives,
   events, pins, gaps and the part that the timeline shows. A click or a drag on it moves the timeline view. Zoom
   presets: All, Drive, 10 min, 1 min and 10 s.
 - **Values beside the lanes** [R] (Strava). The speed and G-force lanes show the value at the pointer, or at the
@@ -98,6 +102,10 @@ The timeline is the centre of the product.
 - **Each G-force lane has its own scale, and says it** ("Sideways, up to 0.10 g"). A shared scale hides a small
   sideways force next to hard braking. The smallest scale is ±0.1 g, so sensor noise stays small. A lane with no
   reading says "nothing recorded".
+- **Smoothing changes only the drawing** (HighBar G2). The G-sensor "Smoothing" setting smooths the ball, the gauge and
+  the strips, and the strip title then says "smoothed". Every number (events, peaks, the readouts, the summary, the
+  CSV) comes from the readings as recorded.
+- **While the GPS is read, say so.** The heading readout says "reading GPS…" until the read ends; "no GPS" only after.
 - **Missing telemetry** [INT-23]. When a camera recorded no GPS or G-sensor data, the panel says so in one quiet
   line. It does not show an empty chart.
 - **Name missing data** [R]. Say "No GPS in this clip" or "No GPS in these files" where the speed would be, never 0.
@@ -145,6 +153,21 @@ The timeline is the centre of the product.
 
 ## 6. Feedback and errors
 
+- **Friction for destructive actions** (HighBar STATE-07, STATE-09, COMP-12). Choose from 3 levels; Undo first.
+
+  | Action | What is lost | Level |
+  |---|---|---|
+  | Remove a pin (with its note) | one pin and its note | 1: Undo in the toast, and Ctrl + Z |
+  | Forget (Settings, Privacy) | saved positions, pins, notes, clip ranges; the read data | 1: Undo in the toast restores the positions, pins and notes; the read data is only a speed-up and is read again |
+  | Clear the clip range, a layout change | a range or a layout | 1: Undo (Ctrl + Z for the layout) |
+  | Reset settings | every setting and layout; the page reloads and the footage closes | 2: a dialog that names the outcome on both buttons ("Keep my settings", "Reset and reload") |
+  | Replace the loaded footage | the footage on the timeline (the files are not changed) | 2: a dialog ("Keep this footage", "Replace") |
+  | (none) | | 3: type the name: not used, because DashLens never deletes a file |
+
+  A toast with Undo stays until the user acts or closes it. A second click within 0.8 s does not act again.
+- **Two tabs with the same footage** keep each other's pins: a save adds the other tab's new pins, and a tab takes
+  the other tab's changes when they arrive (HighBar G1).
+
 - **Toasts only for short confirmations** [INT-16]: "Snapshot saved". A confirmation can have one action
   ("Show in folder", "Copy").
 - **A blocked action says why and what to do** [INT-15]. "Fullscreen not allowed here" also says how to allow it.
@@ -168,9 +191,15 @@ The timeline is the centre of the product.
   players do.
 - **A slider, list or menu keeps its own arrow keys**; the player keys do not act there. Every shortcut action is
   also a visible control [INT-1], and its key is in the control's tooltip [R].
-- **Icon buttons have names** [INT-25]: an `aria-label` on each, and a visible label where there is space.
+- **Icon buttons have names** [INT-25]: an `aria-label` on each, and a visible label where there is space. Each settings
+  control takes its name from its row title and its description from the row text; a click on the row title changes
+  a switch (HighBar G12).
+- **An on state is not colour alone** (HighBar G5): a 2 px accent bar under the control and `aria-pressed`, also on the
+  camera buttons and the 360° view presets.
 - **Text size** [TEXT-2]: at least 12 px for all text that the user must read (file names, chart labels, legends).
-  The layout still works at 200 % browser zoom.
+  The layout still works at 200 % browser zoom: when the window is less than 560 px high, the videos keep at least
+  200 px and the page scrolls, so the timeline never covers the top bar (HighBar G4). Ruler labels never overlap and
+  never pass the edge. A camera tile always shows its name; its buttons wrap.
 - **Contrast:** small grey text on the dark background reaches at least 4.5:1 [WCAG 1.4.3]. This is the compliance
   floor. The design targets are APCA [R]: primary text Lc 90, secondary text that people read Lc 75, short labels
   Lc 60 at weight 500 or more. The dimmest grey is only for disabled text and placeholders.
@@ -208,7 +237,12 @@ The timeline is the centre of the product.
   the five text roles only; weights 400 to 600. Neutral greys with no tint; surfaces differ by lightness, and a line
   that carries meaning is at least #555 or the accent. `color-scheme: dark`.
 - **Type** [R]: IBM Plex Sans and IBM Plex Mono, embedded in the file, so that no font is downloaded. Digits have
-  equal width, so changing numbers do not move.
+  equal width, so changing numbers do not move. Plex is configured, not used at its defaults (HighBar TELL-05): tuned
+  weights (400, 500 for the speed, 600), tabular figures for all data, and a tracking curve by size (`--tr-*`: 12 px
+  +0.01 em, 14 px 0, 16 px −0.005 em, 20 px −0.01 em, 28 px −0.02 em), because small grey labels on a dark screen
+  need more room and the large readouts read as one word.
+- **No decoration tells** (HighBar G15): problem boxes and banners have no coloured side stripe (the icon and the
+  heading carry the state); the "saved" check has no tinted circle; sentences are never in monospace.
 - **The dark theme stays** [R], because it is right for video. "Near-black with one bright accent" is a listed
   AI default, so DashLens's identity comes from the footage, the timeline and the evidence workflow, not from the
   palette.
