@@ -80,7 +80,8 @@ The timeline is the centre of the product.
 - **Speak the user's language** [FLOW-9]. "Braking 0.22 g" is good. Add a plain word for the owner ("light",
   "firm", "hard"), with the number beside it.
 - **Colour only for status or meaning** [BV-1, COLOR rules]. One colour has one meaning everywhere. The brand colour
-  is not used for data. The direction words stay on the G-sensor chart, so it reads without colour.
+  is not used for data. The direction words stay on the G-sensor chart, so it reads without colour. In the G-sensor strips, speeding up and right
+  are solid, braking and left are striped with an outline, and the key shows the same fills (HighBar G5).
 - **No fake precision.** Show GPS speed as recorded ("82 km/h, GPS"), with no decimals. With no GPS fix, show "—",
   never 0.
 - **Units.** One visible setting (km/h or mph), from the locale by default.
@@ -110,6 +111,13 @@ The timeline is the centre of the product.
 
 - **A visible control first; drag is a shortcut** [INT-1]. "Edit layout" is a button. Dragging a panel is a faster
   way to do the same.
+- **The top bar never cuts or hides a control** (HighBar G4). The drive list shows its whole text ("Sat Jun 15
+  12:00–12:02"; the drive number and length are in its tooltip). Below 1500 px the buttons use short labels
+  ("Evidence", "Layout"); below 1400 px the word mark goes; below 1250 px (and at 150–200 % zoom) the bar wraps to two
+  rows.
+- **No work at rest** (HighBar PLAT-39). The drawing loop runs only while something plays, moves or changes, and for
+  1.5 s after input. At rest the page asks for at most one frame a second for the readouts.
+- **The arrow cursor on controls** (HighBar PLAT-06). The hand is only for links.
 - **Calm reflow** [BI-46, BI-47]. While a panel is dragged, show its landing place at once. Move the other panels
   only after the pointer rests for about 0.25 s, move only the panels in the way, and swap first.
 - **Undo for each change, and "Reset layout"** [BI-45, OBD-6]. A panel can never get lost off the screen, and a
@@ -320,4 +328,5 @@ calm and plain: no jokes, no exclamation marks, no blame (GOV.UK error rules).
 6. Clip export and the incident summary.
 7. Built in 1.6.0 [R]: Tesla's embedded telemetry (SEI); frame pins with notes, carried into the summary; a local
    "resume where you left off" (position, pins and clip range, in this browser only); a CSV export of the telemetry,
-   one row for each recorded reading, with nothing filled in or smoothed.
+   one row for each recorded reading, with nothing filled in or smoothed. A text cell that starts with =, +, -, @, a tab or CR gets a tab
+   in front, so a spreadsheet cannot run it as a formula; numbers stay as they are (HighBar DATA-63).

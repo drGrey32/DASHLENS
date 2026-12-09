@@ -14,18 +14,6 @@
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
-      "check": "font-synthesis",
-      "file": "index.html",
-      "contains": "The project ships the web font 'IBM Plex Sans' and does not ",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "fallback-face",
-      "file": "index.html",
-      "contains": "The project ships the web font 'IBM Plex Sans' with no fallb",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
       "check": "scrim-alpha",
       "file": "index.html",
       "contains": "Scrim #000000b8 on token --scrim has alpha 0.72. Use one scr",
@@ -44,21 +32,9 @@
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
-      "check": "font-smoothing",
-      "file": "index.html",
-      "contains": "-webkit-font-smoothing: antialiased with no -moz-osx-font-sm",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
       "check": "ease-keyword",
       "file": "index.html",
       "contains": "CSS keyword \"ease-out\" in animation. Use the curve tokens (f",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "cursor-pointer",
-      "file": "index.html",
-      "contains": "cursor: pointer on \".btn\". Controls keep the arrow; the hand",
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
@@ -74,12 +50,6 @@
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
-      "check": "cursor-pointer",
-      "file": "index.html",
-      "contains": "cursor: pointer on \".menu .presets button\". Controls keep th",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
       "check": "hover-media",
       "file": "index.html",
       "contains": "Hover effect on \".tile:hover .tsub\" changes more than colour",
@@ -92,123 +62,15 @@
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
-      "check": "cursor-pointer",
-      "file": "index.html",
-      "contains": "cursor: pointer on \"input.sw\". Controls keep the arrow; the ",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "cursor-pointer",
-      "file": "index.html",
-      "contains": "cursor: pointer on \".segsel button\". Controls keep the arrow",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "cursor-pointer",
-      "file": "index.html",
-      "contains": "cursor: pointer on \"details.adv summary\". Controls keep the ",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "break-all",
-      "file": "index.html",
-      "contains": "word-break: break-all on \"pre#diag\". Use overflow-wrap: anyw",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "cursor-pointer",
-      "file": "index.html",
-      "contains": "cursor: pointer on \".menu label\". Controls keep the arrow; t",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "cursor-pointer",
-      "file": "index.html",
-      "contains": "cursor: pointer on \".linkbtn\". Controls keep the arrow; the ",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "cursor-pointer",
-      "file": "index.html",
-      "contains": "cursor: pointer on \"#evRows button\". Controls keep the arrow",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "break-all",
-      "file": "index.html",
-      "contains": "word-break: break-all on \"#savedList .fn\". Use overflow-wrap",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "break-all",
-      "file": "index.html",
-      "contains": "word-break: break-all on \"#detBody li\". Use overflow-wrap: a",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
       "check": "dialog-element",
       "file": "index.html",
       "contains": "<div role=\"dialog\">. Build the dialog on <dialog> and open i",
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
-      "check": "list-item",
-      "file": "index.html",
-      "contains": "List item of 2 sentences: \"Drag the timeline to move through",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "list-item",
-      "file": "index.html",
-      "contains": "List item of 2 sentences: \"Hover a camera for mirror, flip, ",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
       "check": "dialog-element",
       "file": "index.html",
       "contains": "<div role=\"dialog\">. Build the dialog on <dialog> and open i",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"Choose your dashcam's SD card, or a fo",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"Name each camera as you'd like it labe",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "negative-contraction",
-      "file": "index.html",
-      "contains": "\"can't\" in: \"The last type that is on can't be turned off: t",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"The last type that is on can't be turn",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "sentence-length",
-      "file": "index.html",
-      "contains": "Sentence of 27 words (limit 25): \"DashLens keeps what it rea",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "sentence-length",
-      "file": "index.html",
-      "contains": "Sentence of 27 words (limit 25): \"Your settings, and for eac",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"Sensor axis pointing to the car's righ",
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
@@ -242,36 +104,6 @@
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"Play / pause (K and the keyboard's pla",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"drag a camera's label onto another cam",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "sentence-length",
-      "file": "index.html",
-      "contains": "Sentence of 31 words (limit 25): \"the dot behaves like a bal",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "negative-contraction",
-      "file": "index.html",
-      "contains": "\"don't\" in: \"• 8× and 16× use keyframe stepping, so four 4K ",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"• 8× and 16× use keyframe stepping, so",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
       "check": "plural-binary",
       "file": "index.html",
       "contains": "Binary plural \">1?'s':''\". Use Intl.PluralRules or an ICU me",
@@ -287,36 +119,12 @@
       "check": "plural-binary",
       "file": "index.html",
       "contains": "Binary plural \">1?'s':''\". Use Intl.PluralRules or an ICU me",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "negative-contraction",
-      "file": "index.html",
-      "contains": "\"can’t\" in: \"Your clips are H.265 (HEVC) and this browser ca",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "negative-contraction",
-      "file": "index.html",
-      "contains": "\"can't\" in: \"Web browsers can't play .X files.nConvert X to ",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"Web browsers can't play .X files.nConv",
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"600 12px \"IBM Plex Sans\",system-ui\". U",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "csv-injection",
-      "file": "index.html",
-      "contains": "CSV writer with no guard for text fields that start with =, ",
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
@@ -332,75 +140,9 @@
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"Exact copies of the camera's own files",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "break-all",
-      "file": "index.html",
-      "contains": "word-break: break-all on \"x\". Use overflow-wrap: anywhere; i",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "cursor-pointer",
-      "file": "index.html",
-      "contains": "cursor: pointer on \".bar button\". Controls keep the arrow; t",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \":''}X\n The original video files were n",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \":''}. Speed and position come from the",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "negative-contraction",
-      "file": "index.html",
-      "contains": "\"aren't\" in: \"X   Map, speed and heading aren't available Th",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"X   Map, speed and heading aren't avai",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "negative-contraction",
-      "file": "index.html",
-      "contains": "\"isn't\" in: \"X   The G-sensor panel isn't available No motio",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"X   The G-sensor panel isn't available",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"Corrected the time of X  from the came",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
       "check": "plural-binary",
       "file": "index.html",
       "contains": "Binary plural \">1?'s':''\". Use Intl.PluralRules or an ICU me",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"X Undo   Reset layout   Drag a camera'",
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     },
     {
@@ -503,12 +245,6 @@
       "check": "straight-quotes",
       "file": "index.html",
       "contains": "Typed characters in: \"#keyList kbd,[title*=\"Ctrl + \"],[data-",
-      "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
-    },
-    {
-      "check": "straight-quotes",
-      "file": "index.html",
-      "contains": "Typed characters in: \"The browser blocked fullscreen. Click ",
       "why": "known when the app adopted HighBar 13.4.1; not fixed yet (owner decision 2026-12-09)"
     }
   ]
