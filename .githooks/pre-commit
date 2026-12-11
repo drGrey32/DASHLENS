@@ -1,12 +1,6 @@
 #!/bin/sh
-# HighBar pre-commit hook. Copy to .git/hooks/pre-commit (or call it from the app's hook tool) and make it executable.
-# It stops a commit when the static check finds an error. Warnings do not stop the commit. Never weaken a check to
-# pass; record a real deviation in DESIGN.md and highbar.baseline.json instead.
-node highbar/checks/highbar-check.mjs >/tmp/highbar-pre-commit.txt 2>&1
-status=$?
-if [ $status -ne 0 ]; then
-  grep -E '^ERROR' /tmp/highbar-pre-commit.txt | head -20
-  tail -1 /tmp/highbar-pre-commit.txt
-  echo "HighBar: fix the errors above before you commit."
-  exit 1
-fi
+# HighBar pre-commit hook. Copy to .githooks/pre-commit, make it executable and run `git config core.hooksPath .githooks`
+# once for each clone. It stops a commit when the static check finds an error that highbar.baseline.json does not
+# accept. Warnings do not stop the commit. Never weaken a check to pass; record a real deviation in DESIGN.md and
+# highbar.baseline.json instead.
+exec node highbar/checks/hooks/commit-check.mjs

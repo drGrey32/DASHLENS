@@ -29,6 +29,10 @@ The interface follows HighBar (in `highbar/`, a git submodule pinned to one vers
 - `.claude/settings.json` runs the HighBar check after each edit (`highbar/checks/hooks/post-edit.mjs`).
 - `highbar.baseline.json` lists the findings that were known when the app adopted HighBar 13.4.1. They are not fixed
   yet (owner decision 2026-12-09). Do not add a new finding to it to make a change pass.
+- HighBar 16 (since 2026-12-11) has two review gates that no script finds. TELL-95: no look that reviewers date more
+  than 5 years back, unless `DESIGN.md` records a period purpose that the owner agreed to. TELL-96: before each major
+  release and for each new screen type, a blind comparison of each key screen with 4 current top-quality references;
+  5–10 people judge, a model only pre-checks; score with `node highbar/checks/cj-score.mjs`.
 - To move to a newer HighBar version, read `highbar/CHANGELOG.md` first, check out the new version in `highbar/`, and
   bump the app version.
 
