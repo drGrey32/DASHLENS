@@ -29,33 +29,30 @@ The interface follows HighBar (in `highbar/`, a git submodule pinned to one vers
 - `.claude/settings.json` runs the HighBar check after each edit (`highbar/checks/hooks/post-edit.mjs`).
 - `highbar.baseline.json` lists the findings that were known when the app adopted HighBar 13.4.1. They are not fixed
   yet (owner decision 2026-12-09). Do not add a new finding to it to make a change pass.
-- HighBar 16 (since 2026-12-11) has two review gates that no script finds. TELL-95: no look that reviewers date more
+- HighBar 16 and later (since 2026-12-11) have two review gates that no script finds. TELL-95: no look that reviewers date more
   than 5 years back, unless `DESIGN.md` records a period purpose that the owner agreed to. TELL-96: before each major
   release and for each new screen type, a blind comparison of each key screen with 4 current top-quality references;
   5–10 people judge, a model only pre-checks; score with `node highbar/checks/cj-score.mjs`.
 - To move to a newer HighBar version, read `highbar/CHANGELOG.md` first, check out the new version in `highbar/`, and
   bump the app version.
 
-### How to audit (the owner says "audit", "audit against HighBar" or "release audit")
+### How to audit (the owner says "audit", "audit UI/UX as per HighBar", "release audit" or a similar request)
 
-Always use the HighBar audit pack. Do not read the rule files (`highbar/rules/`, `highbar/agent/rules-compact/`)
-to do an audit: the pack holds the rules that apply, as yes/no questions. Read a rule file only when one finding is
-not clear.
+Use the HighBar audit pack only. Do not read `highbar/rules/` or `highbar/agent/rules-compact/` for an audit; open
+one rule only when a finding is not clear.
 
-1. Check that `highbar/VERSION` exists. If it does not, run `git submodule update --init highbar`. If that fails (in a
-   cloud session, the private HighBar repository is not attached), stop and tell the owner. Do not audit without the
-   pack.
-2. Make the pack and log it:
-   - a change: `node highbar/checks/highbar-audit-pack.mjs --since main --out audit-pack.md --log highbar-audits/packs.jsonl`
-   - a release audit: the same command with `--all` in place of `--since main`
-   - after a fix in the same session: `--after audit-pack.md` (about 2,000 tokens)
-3. Follow `highbar/ADOPT.md`, step 6:
-   - The auditor writes one worksheet line for every rule of sections 1 and 2 (`<ID> yes|no|n/a <evidence>`), then the
-     table `| Rule ID | where | problem | fix |` from the "no" lines. At most 2 changes for each auditor.
-   - When the pack splits (`audit-pack-areas/`), give each area file to one subagent on a medium model; the tells area
-     and the joined table go to the large model.
-   - Then one subagent on a small model reads only the joined table and the rules it cites, and removes each row that
-     the code or the screen does not support.
-4. Save the final table as `highbar-audits/<date>-<short name>.md` and commit it with `highbar-audits/packs.jsonl`.
-   Each quarter, run `node highbar/checks/rule-stats.mjs --log highbar-audits/packs.jsonl --results highbar-audits`
-   and give the result to the owner.
+1. If `highbar/VERSION` is missing, run `git submodule update --init highbar`. If that fails (in a cloud session, the
+   private HighBar repository is not attached), stop and tell the owner.
+2. Make the pack and log it. Each audit request, except "release audit" or "full audit", audits only what changed
+   since the last audit, and the rules that HighBar changed since then:
+   - `node highbar/checks/highbar-audit-pack.mjs --since last --out audit-pack.md --log highbar-audits/packs.jsonl`
+   - "release audit" or "full audit": the same command with `--all` in place of `--since last`.
+   - after a fix in the same session: add `--after audit-pack.md` and write to `audit-pack-2.md`.
+3. Audit as `highbar/ADOPT.md` step 6 says: a worksheet line for every rule of sections 1 and 2, then the table of
+   the "no" lines. Give each file of `audit-pack-areas/` to one subagent: the tells file and the joined table to the
+   large model, the other batches to a medium model. Read the lines that "Where" names first. Then one small-model
+   subagent removes each row that the code or the screen does not support.
+4. Save the table as `highbar-audits/<date>-<short name>.md` and commit it with `highbar-audits/packs.jsonl`: the
+   next audit starts from this one. Each quarter, run
+   `node highbar/checks/rule-stats.mjs --log highbar-audits/packs.jsonl --results highbar-audits` and give the result
+   to the owner.
