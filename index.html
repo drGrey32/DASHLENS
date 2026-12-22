@@ -258,6 +258,30 @@ body.dragover #empty .card,body.dragover #stage{outline:2px dashed var(--acc);ou
 .evmark{display:inline-block;width:12px;height:10px;flex:none;background:var(--c-event);clip-path:polygon(0 0,100% 0,50% 100%);position:relative;margin-right:6px;vertical-align:0}
 .evmark:not(.clip)::after{content:"";position:absolute;inset:2px 3px 3.5px;background:var(--bg2);clip-path:polygon(0 0,100% 0,50% 100%)}
 @container app (max-width:1100px){#tlKey .hint{display:none}}
+/* ---------- simple view (the default): one bar for all cameras, words on the bar, larger controls; "Show details" brings back every lane and control ---------- */
+.ts,.zlab,#tlNow{display:none}
+body.tls .ts{display:inline}body.tls .tf{display:none}
+body.tls #tl{height:88px}
+body.tls #ovw,body.tls #legend,body.tls #tlKey:not(:has(#rangeChip:not([hidden]))){display:none}
+body.tls #ctrl :is(#bPrevF,#bNextF,#bFrB,#bFrF,#audSel,#tInfo,#bSkip,.zpre [data-z],.vfull){display:none}
+body.tls #ctrl{gap:8px;padding:8px 12px 12px;font-size:var(--fs-section);letter-spacing:var(--tr-section)}
+body.tls #ctrl .btn{height:var(--h-l);font-size:var(--fs-section);letter-spacing:var(--tr-section)}
+body.tls #ctrl .btn.ib{width:var(--h-l)}
+body.tls #ctrl .btn.tx,body.tls .zpre .btn{padding:0 12px;gap:8px}
+body.tls #ctrl .btn:not(.big) svg{width:16px;height:16px}
+body.tls #ctrl #bPlay{width:112px;gap:8px;justify-content:center;border-radius:var(--r2);font-weight:600}
+body.tls #ctrl #bPlay svg{width:20px;height:20px}
+body.tls .zlab{display:inline;color:var(--muted)}
+body.tls #tlHead{bottom:26px}body.tls #tlHead::before{display:none}
+body.tls #tlNow{display:block;position:absolute;top:0;left:0;width:80px;height:24px;margin-left:-39px;border-radius:var(--r1);background:var(--acc);color:var(--on-acc);font:600 var(--fs-body)/24px var(--mono);font-variant-numeric:tabular-nums;text-align:center}
+body.tls #tlHover{bottom:26px}
+body.tls #ctrl #bPin.btn{gap:4px}body.tls #bEvents .evmark{margin-right:0}body:not(.tls) #bEvents .evmark{display:none}
+body.tls #vol{width:96px}
+body.tls #rangeChip{font-size:var(--fs-body);letter-spacing:var(--tr-body)}
+body.tls #bZfit{min-width:100px;justify-content:center}
+@container app (max-width:1520px){body.tls #bPin .ts{display:none}body.tls #bZfit{min-width:0}}
+@container app (max-width:1340px){body.tls .evw{display:none}}
+@container app (max-width:1240px){body.tls .zlab{display:none}}
 .btn.tx{padding:0 8px;gap:4px;font-size:var(--fs-support);letter-spacing:var(--tr-support)}
 .btn.tx svg{width:13px;height:13px}
 .btn.big svg{width:20px;height:20px}
@@ -417,7 +441,9 @@ body.vidonly.vohud .tile .tbar{top:56px}
 @container app (max-width:1250px){ .hideS{display:none!important} }
 /* the playback bar stays on one row: the drive position is also in the drive menu; fine zoom presets need room */
 @container app (max-width:1599px){ #tInfo{display:none} }
-@container app (max-width:1365px){ .zpre [data-z="600000"],.zpre [data-z="10000"]{display:none} }
+@container app (max-width:1599px){ .zpre [data-z="600000"],.zpre [data-z="10000"]{display:none} #vol{width:80px} }
+@container app (max-width:1340px){ .zpre [data-z]{display:none} }
+@container app (max-width:850px){ #rangeS{display:none} }
 @container app (max-width:1400px){ .brand{display:none!important} }
 @container app (max-width:1679px){ .hg{display:none!important} }
 @container app (max-width:760px){ .hcl small,.hhead{display:none!important} }
@@ -465,6 +491,7 @@ body.vidonly.vohud .tile .tbar{top:56px}
     <dialog id="tips" aria-label="Quick tips"><h4>Quick tips</h4><ul>
       <li><b>Drag the timeline</b> to move through every camera at once.</li>
       <li><b>Ctrl + wheel</b> zooms the timeline.</li>
+      <li><b>Show details</b>, near the volume, adds each camera, the speed and more controls.</li>
       <li><b>Space</b> or <b>K</b> plays and pauses; <b>← →</b> move 5 s, <b>J L</b> 10 s; <b>, .</b> step one frame; <b>E</b> goes to the next event.</li>
       <li><b>Scroll on a video</b> to zoom in; <b>double-click</b> a camera to make it the main camera.</li>
       <li>Hover a camera for mirror, flip, snapshot and <b>ⓘ clip details</b>.</li>
@@ -486,7 +513,7 @@ body.vidonly.vohud .tile .tbar{top:56px}
   </main>
   <footer id="bottom">
     <div id="ovw" role="slider" tabindex="-1" aria-label="Whole-drive overview: drag to move the timeline view"><canvas id="ovc"></canvas></div>
-    <div id="tl"><canvas id="tlc"></canvas><div id="laneV"><span id="lvS"></span><span id="lvG"></span></div><div id="tlLab"></div><div id="tlHover"></div><div id="tlHead"></div><div id="tlTip"><canvas id="tlThumb" width="192" height="108" hidden></canvas><div id="tlTipT"></div></div></div>
+    <div id="tl"><canvas id="tlc"></canvas><div id="laneV"><span id="lvS"></span><span id="lvG"></span></div><div id="tlLab"></div><div id="tlHover"></div><div id="tlHead"><span id="tlNow" aria-hidden="true"></span></div><div id="tlTip"><canvas id="tlThumb" width="192" height="108" hidden></canvas><div id="tlTipT"></div></div></div>
     <div id="tlKey"><span class="rchip" id="rangeChip" hidden>Clip range <b id="rangeT"></b><span id="rangeS"></span><button class="linkbtn" id="bRangeX">Clear</button></span><span class="hint">Drag the timeline to move through time. Ctrl + wheel, or the − and + buttons, zoom it.</span>
       <div id="legend" aria-label="Timeline key"><span data-k="normal"><i class="sw sw-drive"></i>Driving</span><span data-k="parking"><i class="sw sw-park"></i>Parking</span><span data-k="event"><i class="sw sw-event"></i>Event</span><span data-k="mark"><i class="evmark"></i>Firm or hard moment</span><span data-k="speed"><i class="sw sw-speed"></i>Speed</span><span data-k="gap"><i class="sw hatch"></i>No recording</span><span data-k="unk"><i class="sw sw-unk"></i>Cannot read the file</span><span id="pinKey" hidden><i class="pinmark" aria-hidden="true">1</i>Your pins (numbered)</span></div></div>
     <div id="ctrl" role="toolbar" aria-label="Playback">
@@ -496,19 +523,20 @@ body.vidonly.vohud .tile .tbar{top:56px}
       <button class="btn ib big" id="bFwd" title="Forward 10 seconds (L)"></button>
       <button class="btn ib" id="bNextF" title="Next clip (PgDn)"></button>
       <div class="vsep"></div>
-      <div class="evnav" id="evNav"><button class="btn tx" id="bPrevE" title="Previous event (Shift+E)"></button><button class="btn tx" id="bEvents" title="List of events"></button><button class="btn tx" id="bNextE" title="Next event (E)"></button><button class="btn tx" id="bPin" title="Pin this moment (P)">Pin</button></div>
+      <div class="evnav" id="evNav"><button class="btn tx" id="bPrevE" title="Previous event (Shift+E)"></button><button class="btn tx" id="bEvents" title="List of events"></button><button class="btn tx" id="bNextE" title="Next event (E)"></button><button class="btn tx" id="bPin" title="Pin this moment (P)">Pin<span class="ts"><span class="pinw">this moment</span></span></button></div>
       <div class="vsep"></div>
       <button class="btn ib" id="bFrB" title="Back one frame (, or Shift + ←)"></button>
       <button class="btn ib" id="bFrF" title="Forward one frame (. or Shift + →)"></button>
       <select class="btn" id="rateSel" title="Playback speed (&lt; slower, &gt; faster)" aria-label="Playback speed"></select>
-      <div class="vsep"></div>
+      <div class="vsep vfull"></div>
       <select class="btn" id="audSel" title="Audio comes from this camera" aria-label="Audio comes from this camera"></select>
       <div id="tInfo"></div>
       <div class="grow"></div>
       <button class="btn" id="bSkip" title="Jump over the time with no recording while playing" aria-pressed="true">Skip gaps</button>
-      <button class="btn ib" id="bZo" title="Zoom the timeline out (−, or Ctrl + wheel)"></button>
-      <div class="zpre" role="group" aria-label="Zoom presets"><button class="btn" aria-pressed="false" id="bZfit" title="Show all the footage (Shift + Z)">All</button><button class="btn" aria-pressed="false" data-z="drive" title="Show the whole drive">Drive</button><button class="btn" aria-pressed="false" data-z="600000" title="Show 10 minutes around the playhead">10 min</button><button class="btn" aria-pressed="false" data-z="60000" title="Show 1 minute around the playhead">1 min</button><button class="btn" aria-pressed="false" data-z="10000" title="Show 10 seconds around the playhead">10 s</button></div>
+      <span class="zlab" aria-hidden="true">Zoom</span><button class="btn ib" id="bZo" title="Zoom the timeline out (−, or Ctrl + wheel)"></button>
+      <div class="zpre" role="group" aria-label="Zoom presets"><button class="btn" aria-pressed="false" id="bZfit" title="Show all the footage (Shift + Z)"><span class="tf">All</span><span class="ts">Show all</span></button><button class="btn" aria-pressed="false" data-z="drive" title="Show the whole drive">Drive</button><button class="btn" aria-pressed="false" data-z="600000" title="Show 10 minutes around the playhead">10 min</button><button class="btn" aria-pressed="false" data-z="60000" title="Show 1 minute around the playhead">1 min</button><button class="btn" aria-pressed="false" data-z="10000" title="Show 10 seconds around the playhead">10 s</button></div>
       <button class="btn ib" id="bZi" title="Zoom the timeline in (=, or Ctrl + wheel)"></button>
+      <button class="btn" id="bTlFull" aria-expanded="false">Show details</button>
       <div class="vsep"></div>
       <button class="btn ib" id="bMute" title="Mute (M)"></button>
       <input type="range" id="vol" min="0" max="1" step="0.05" title="Volume (↑ ↓)" aria-label="Volume">
@@ -527,7 +555,7 @@ body.vidonly.vohud .tile .tbar{top:56px}
 
   <section class="sec">
     <h3>Playback &amp; timeline</h3>
-    <div class="srow"><div class="sl"><b>Draw gaps short on the timeline</b><small>Long times with no recording take less room. Playback is not changed (for that, use Skip gaps).</small></div><input type="checkbox" class="sw" id="sComp"></div>
+    <div class="srow"><div class="sl"><b>Draw gaps short on the timeline</b><small>Long times with no recording take less room. Playback is not changed (for that, use Skip gaps in the playback bar, after Show details).</small></div><input type="checkbox" class="sw" id="sComp"></div>
     <div class="srow"><div class="sl"><b>Correct clip times with GPS</b><small>Fix clips whose file name has the wrong time.</small></div><input type="checkbox" class="sw" id="sRetime"></div>
     <div class="srow col"><div class="sl"><b>Show recordings</b><small>Choose which types appear on the timeline.</small></div>
       <div class="chips"><label class="chip" title="Regular recording while driving"><input type="checkbox" id="sCatN"><i class="sw sw-drive"></i>Driving</label><label class="chip" title="Saved after a bump, or when the lock button was pressed"><input type="checkbox" id="sCatE"><i class="sw sw-event"></i>Event</label><label class="chip" title="Recorded while parked"><input type="checkbox" id="sCatP"><i class="sw sw-park"></i>Parking</label></div><small class="why" id="catWhy" hidden>The last type that is on cannot be turned off: the timeline needs at least one.</small></div>
@@ -769,7 +797,7 @@ const IC={
    ===================================================================== */
 const DEF={ch:{},audioCh:null,vol:1,muted:false,rate:1,skipGaps:true,compress:true,cats:{normal:true,event:true,parking:true},
   units:'kmh',expOverlay:true,spdUnit:'auto',gpsRetime:true,gScale:'auto',gSmooth:'low',gFwd:'auto',gRight:'auto',mapSrc:'esri-hyb',mapTiles:true,mapZ:17,
-  voHud:true,readCache:true,
+  voHud:true,readCache:true,tlFull:false,
   lay:{mode:'right',focus:'A',last:'right',col:0.5,row:0.5,strip:0.26,sideW:380,mapH:0.5,order:[],hidden:[]},layBy:{}};
 function loadSettings(){const s=store.get('settings',{}),o=JSON.parse(JSON.stringify(DEF));
   for(const k in s){if(!(k in DEF))continue;if(k==='lay'||k==='cats')Object.assign(o[k],s[k]);else o[k]=s[k]}
@@ -788,7 +816,7 @@ const chLabel=k=>{const c=chCfg(k);if(c.label)return /^[A-D]$/.test(k)?`${c.labe
 /* =====================================================================
    Library model
    ===================================================================== */
-const VERSION='1.10.5';   // semantic version: major.minor.patch, bumped with every release
+const VERSION='1.11.0';   // semantic version: major.minor.patch, bumped with every release
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const HEVC_OK=(()=>{try{const v=document.createElement('video');return !!(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')||v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'))}catch(e){return false}})();
 const VIDEO_EXT=/\.(mp4|mov|m4v|mkv|webm|ts|avi|mts|insv)$/i, SIDE_EXT=/\.(nmea|gps|gpx|3gf|txt|log)$/i;
@@ -2057,7 +2085,7 @@ function saveCsv(){if(!L.segs.length)return;const [a,b]=csvRange(),c=teleCsv(a,b
   if(!c){showMsg('No telemetry to save','These files have no GPS or G-sensor data in this part of the footage, so there is nothing to put in the table.');return}
   download(new Blob([c],{type:'text/csv'}),`dashlens_telemetry_${stamp(a)}.csv`);toast('Telemetry table saved to your downloads folder')}
 function openEvents(){renderPins();$('#bShowInc').hidden=!evList().length;$('#setPanel').classList.remove('show');renderEvents();$('#evPanel').classList.add('show');const b=$('#evRows button');(b||$('#bEvX')).focus()}
-function syncEvNav(){const n=L.segs.length?evList().length:0;$('#bEvents').innerHTML=`<span>Events${n?` (${n})`:''}</span>`;for(const id of ['#bPrevE','#bNextE'])$(id).disabled=!n}
+function syncEvNav(){const n=L.segs.length?evList().length:0;$('#bEvents').innerHTML=`<i class="evmark clip" aria-hidden="true"></i><span>Events${n?` (${n})`:''}</span>`;for(const id of ['#bPrevE','#bNextE'])$(id).disabled=!n}
 
 /* =====================================================================
    Evidence: clip export (all shown cameras in one file) and an incident summary page
@@ -2240,7 +2268,7 @@ function updateHUD(){syncEvPos();updateVo();
   if($('#evPanel').classList.contains('show')){const ev=evList(),cur=ev.findIndex(x=>T>=x.jump&&T<=Math.max(x.e,x.t)+5000);if(cur!==S.evCur){S.evCur=cur;const f=document.activeElement&&document.activeElement.closest('#evRows')?document.activeElement.dataset.i:null;renderEvents();if(f!=null){const b=$(`#evRows [data-i="${f}"]`);if(b)b.focus({preventScroll:true})}const c=$('#evRows .cur');if(c)c.scrollIntoView({block:'nearest'})}}
 }
 function updateTileSub(k){const p=P.get(k);if(!p)return;const s=p.cur;$('.tsub',p.tile).textContent=''}   // the feed shows only the camera name; the file name is in the ⓘ panel
-function updatePlayBtn(){const h=S.playing?IC.pause:IC.play;$('#bPlay').innerHTML=h;$('#vbPlay').innerHTML=h}
+function updatePlayBtn(){const h=S.playing?IC.pause:IC.play;$('#bPlay').innerHTML=h+`<span class="ts">${S.playing?'Pause':'Play'}</span>`;$('#bPlay').setAttribute('aria-label',S.playing?'Pause':'Play');$('#vbPlay').innerHTML=h}
 
 /* =====================================================================
    Tiles & layouts
@@ -2760,8 +2788,9 @@ function niceStep(ms){const st=[1e3,2e3,5e3,1e4,15e3,3e4,6e4,12e4,3e5,6e5,9e5,18
 function drawTL(){
   if(isVo())return;   // the timeline is hidden in videos only; it draws again when the full app shows
   TL.dirty=false;const c=TL.ctx,W=TL.w,H=TL.h;c.setTransform(TL.dpr,0,0,TL.dpr,0,0);c.clearRect(0,0,W,H);c.fillStyle='#141414';c.fillRect(0,0,W,H);
-  if(!L.spans.length){c.fillStyle='#b4b4b4';c.font='12px "IBM Plex Sans",system-ui';c.textAlign='center';c.fillText('Timeline: open a folder to begin',W/2,H/2);return}
+  if(!L.spans.length){c.fillStyle='#b4b4b4';c.font='14px "IBM Plex Sans",system-ui';c.textAlign='center';c.fillText('Timeline: open a folder to begin',W/2,H/2);return}
   const v0=TL.view.c0,v1=TL.view.c1,k=W/(v1-v0),X=cv=>(cv-v0)*k;
+  if(!S.set.tlFull){drawSimple(c,W,H,v0,v1,k,X);return}
   const top=18,band=28,gb=16,gTop=top+band+3,rowsY=gTop+gb+5,nK=Math.max(1,L.keys.length),rowH=Math.max(6,Math.min(14,(H-rowsY-3)/nK));TL.rows={y:rowsY,h:rowH};
   const sp=L.spans;
   for(let i=0;i<sp.length;i++){const s=sp[i],x0=X(s.c0),x1=X(s.c0+s.e-s.s);
@@ -2806,6 +2835,30 @@ function drawTL(){
   drawOv(true);laneVals();
   {const g=$('#tlLab');g.innerHTML=L.keys.map((k,r)=>`<span style="top:${rowsY+r*rowH-0.5}px;height:${rowH}px" title="${chLabel(k).replace(/"/g,'')}">${k}</span>`).join('')}
 }
+/* simple view: a lane for event marks and pins, one bar for all cameras with the type written on it, and the times under it */
+const SV={top:26,h:36};
+// the recordings of all cameras together, one list of time ranges for each type; an unreadable clip counts only where no camera can be read
+function simpleRuns(){if(SV.of===L.spans)return SV.runs;const o={unk:[],normal:[],parking:[],event:[]};
+  for(const ch of L.chans.values())for(const s of ch.segs)o[s.unread?'unk':o[s.cat]?s.cat:'normal'].push([s.start,s.end]);
+  for(const n in o){const m=[];for(const r of o[n].sort((a,b)=>a[0]-b[0])){const l=m[m.length-1];if(l&&r[0]-l[1]<=2000&&spanIdx(l[0])===spanIdx(r[0]))l[1]=Math.max(l[1],r[1]);else m.push([...r])}o[n]=m}
+  SV.of=L.spans;return SV.runs=o}
+const SV_LOOK={unk:['Cannot read','#2e2e2e','#ededed'],normal:['Driving','#2c3a52','#ededed'],parking:['Parked','#c2b48f','#141414'],event:['Event','#f0786a','#141414']};
+function drawSimple(c,W,H,v0,v1,k,X){const {top,h}=SV,sp=L.spans,yT=top+h+19,runs=simpleRuns(),F='14px "IBM Plex Sans",system-ui';TL.rows=null;TL.lab=null;$('#lvS').hidden=$('#lvG').hidden=true;$('#tlLab').innerHTML='';
+  const box=(x0,x1)=>{c.beginPath();c.roundRect(x0,top,x1-x0,h,Math.min(4,(x1-x0)/2))};
+  const word=(t,x0,x1,bg,fg)=>{const a=Math.max(0,x0),b=Math.min(W,x1),w=c.measureText(t).width+16;if(b-a<w+4)return;const m=(a+b)/2;if(bg){c.fillStyle=bg;c.fillRect(m-w/2,top+1,w,h-2)}c.fillStyle=fg;c.fillText(t,m,top+h/2+5)};
+  c.font=F;c.textAlign='center';
+  for(let i=0;i<sp.length-1;i++){const g0=X(sp[i].c0+sp[i].e-sp[i].s),g1=X(sp[i+1].c0);if(g1<0||g0>W||g1-g0<1)continue;c.fillStyle=TL.hatch;c.fillRect(g0,top,g1-g0,h);const g=fGap(sp[i+1].s-sp[i].e);word(c.measureText('No recording, '+g).width+20<g1-g0?'No recording, '+g:'No recording',g0,g1,'#141414','#c9c9c9')}
+  for(const n of ['unk','normal','parking','event'])for(const [a,b] of runs[n]){const x0=X(t2c(a)),x1=Math.max(x0+3,X(t2c(b))-1);if(x1<0||x0>W)continue;const [t,bg,fg]=SV_LOOK[n];
+    box(x0,x1);c.fillStyle='#141414';c.fill();c.fillStyle=n==='unk'?TL.unk:n==='normal'?bg:TL.pat[n];c.fill();
+    if(n==='normal'&&x1-x0>4){c.save();c.clip();c.strokeStyle=CAT_COL.normal;c.lineWidth=2;c.stroke();c.restore()}
+    word(t,x0,x1,n==='normal'?null:bg,fg)}
+  // times: the start of each drive first, then round times where there is room
+  c.textAlign='left';const used=[],put=(t,x,col)=>{const w=c.measureText(t).width,a=clamp(x,2,Math.max(2,W-w-2));if(used.some(u=>a<u[1]+16&&a+w>u[0]-16))return false;used.push([a,a+w]);c.fillStyle=col;c.fillText(t,a,yT);return true};
+  let day=null;for(const s of sp){const x=X(s.c0),xe=X(s.c0+s.e-s.s);if(xe<0||x>W)continue;const d=fDay(s.s),h0=fTime(c2t(Math.max(v0,s.c0)),k>0.02);if(d===day)put(h0,x,'#ededed');else if(put(d+', '+h0,x,'#ededed')||put(d,x,'#ededed'))day=d}
+  const step=niceStep(150/k);for(const s of sp){const a=Math.max(s.s,c2t(v0)),b=Math.min(s.e,c2t(v1));for(let t=Math.ceil(a/step)*step;t<=b;t+=step){const x=X(t2c(t));c.fillStyle='#555555';c.fillRect(Math.round(x),top+h,1,4);if(x+40<W)put(step>=864e5?fDay(t):fTime(t,step<6e4),x,'#bdbdbd')}}
+  if(EX.inT!=null||EX.outT!=null){const [a,b]=evdRange(),xa=X(t2c(a)),xb=X(t2c(b));c.fillStyle='#ffb02033';c.fillRect(xa,top,xb-xa,h);c.fillStyle='#ffb020';if(EX.inT!=null)c.fillRect(xa-1,top-4,3,h+8);if(EX.outT!=null)c.fillRect(xb-2,top-4,3,h+8)}
+  for(const ev of evList()){const x=X(t2c(ev.t));if(x<-10||x>W+10)continue;c.beginPath();c.moveTo(x-8,top-17);c.lineTo(x+8,top-17);c.lineTo(x,top-3);c.closePath();c.lineWidth=2;c.fillStyle=ev.clip?'#f0786a':'#141414';c.fill();c.strokeStyle=ev.clip?'#f0786a':'#ff5d5d';c.stroke()}
+  PINS.list.forEach((p,i)=>{const x=X(t2c(p.t));if(x<-12||x>W+12)return;c.fillStyle='#ededed';c.fillRect(Math.round(x)-1,top-4,2,h+4);pinTag(c,i+1,x,top-12,18)})}
 /* whole-drive overview (DaVinci Resolve's upper timeline): every drive, events, pins, gaps and the part the timeline shows */
 const OV={};
 function drawOv(full){const cv=$('#ovc');if(!cv)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);full=true}
@@ -2838,7 +2891,8 @@ function rangeStats(a,b){const o={};const G=L.G,A=L.A;
 function rangeText(a,b){const o=rangeStats(a,b),p=[];if(o.vmax!=null)p.push(`top speed ${fSpd(o.vmax)}`);if(o.g)p.push(`peak ${o.g.g.toFixed(2)} g (${o.g.kind.toLowerCase()})`);if(o.v0!=null)p.push(`${fSpd(o.v0)} at the start, ${fSpd(o.v1)} at the end`);return p.join('; ')}
 function drawPlayhead(){drawOv();const h=$('#tlHead');if(!L.spans.length){h.style.display='none';return}let x=c2x(t2c(S.T));
   if(S.playing&&!S.scrubbing&&(x>TL.w*0.97||x<0)){const len=TL.view.c1-TL.view.c0;TL.view.c0=t2c(S.T)-len*0.08;TL.view.c1=TL.view.c0+len;clampView();TL.dirty=true;x=c2x(t2c(S.T))}
-  h.style.display=x<0||x>TL.w?'none':'block';h.style.transform=`translateX(${x}px)`}
+  h.style.display=x<0||x>TL.w?'none':'block';h.style.transform=`translateX(${x}px)`;
+  if(!S.set.tlFull){setTxt('tlNow',fTime(S.T));const d=Math.round(clamp(x,40,TL.w-40)-x);if(TL.nowD!==d){TL.nowD=d;$('#tlNow').style.transform=`translateX(${d}px)`}}}
 
 /* =====================================================================
    Panels: trips, audio, settings, diagnostics
@@ -3012,6 +3066,9 @@ function bindDrawers(){bindFocus();for(const id of ['#setPanel','#evPanel'])new 
       for(const [n,k] of [['sUnits','units'],['sGsm','gSmooth']])for(const x of document.querySelectorAll(`.segsel[data-for=${n}] button`)){const on=x.dataset.v===S.set[k];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}
       if(typeof gsShow==='function')gsShow();TL.dirty=true;updateHUD();markChanged();toast('Setting reset to its default')}
     else setTimeout(markChanged,0)})}
+// simple or detailed timeline and playback bar; the choice is kept
+function syncTlMode(){const f=!!S.set.tlFull,b=$('#bTlFull');document.body.classList.toggle('tls',!f);b.textContent=f?'Hide details':'Show details';b.setAttribute('aria-expanded',String(f));
+  b.dataset.tip=f?'Go back to one bar and the main controls':'Show each camera, speed and G-force on the timeline, and all the playback controls';TL.dirty=true;if(TL.cv)tlResize()}
 function syncSkip(){$('#bSkip').classList.toggle('on',S.set.skipGaps);$('#bSkip').setAttribute('aria-pressed',String(!!S.set.skipGaps))}
 
 /* =====================================================================
@@ -3062,7 +3119,7 @@ function bindControls(){
   $('#bOpen').innerHTML=IC.folder+'<span>Open folder</span>';$('#bOpen2').innerHTML=IC.folder+'<span>Open folder</span>';$('#bAdd').innerHTML='Open files';
 $('#bSet').innerHTML=IC.gear;$('#bHelp').innerHTML=IC.help;$('#bFs').innerHTML=IC.full;$('#bVo').innerHTML=IC.vids;$('#bSetX').innerHTML=IC.x;
   $('#bPrevF').innerHTML=IC.prevF;$('#bNextF').innerHTML=IC.nextF;$('#bBack').innerHTML=IC.back10;$('#bFwd').innerHTML=IC.fwd10;$('#bFrB').innerHTML=IC.frB;$('#bFrF').innerHTML=IC.frF;
-  $('#bPrevE').innerHTML=IC.triL+'<span>Event</span>';$('#bNextE').innerHTML='<span>Event</span>'+IC.triR;$('#bPrevE').setAttribute('aria-label','Previous event');$('#bNextE').setAttribute('aria-label','Next event');$('#bEvX').innerHTML=IC.x;
+  $('#bPrevE').innerHTML=IC.triL+'<span class="tf">Event</span><span class="ts">Previous<span class="evw"> event</span></span>';$('#bNextE').innerHTML='<span class="tf">Event</span><span class="ts">Next<span class="evw"> event</span></span>'+IC.triR;$('#bPrevE').setAttribute('aria-label','Previous event');$('#bNextE').setAttribute('aria-label','Next event');$('#bEvX').innerHTML=IC.x;
   $('#bPrevE').onclick=()=>evJump(-1);$('#bNextE').onclick=()=>evJump(1);$('#bEvents').onclick=()=>{$('#evPanel').classList.contains('show')?$('#evPanel').classList.remove('show'):openEvents()};$('#bShowInc').onclick=()=>{S.incHidden=false;$('#incCard')._k=null;$('#evPanel').classList.remove('show');renderInc()};$('#bEvX').onclick=()=>$('#evPanel').classList.remove('show');
   $('#evRows').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=evList()[+b.dataset.i];if(x){goToMoment(x.jump);renderEvents()}};
   $('#bEvd').onclick=openEvd;$('#bEvdX').onclick=()=>{if(!EX.run)$('#evdModal').classList.remove('show')};$('#evdModal').onclick=e=>{if(e.target.id==='evdModal'&&!EX.run)e.target.classList.remove('show')};
@@ -3081,6 +3138,7 @@ $('#bSet').innerHTML=IC.gear;$('#bHelp').innerHTML=IC.help;$('#bFs').innerHTML=I
   $('#audSel').onchange=e=>tileAction(e.target.value,'audio');
   $('#tripSel').onchange=e=>{const sp=L.spans[+e.target.value];if(!sp)return;seekTo(sp.s);zoomPreset('drive');e.target.blur()};
   $('#bSkip').onclick=()=>{S.set.skipGaps=!S.set.skipGaps;save();syncSkip()};syncSkip();
+  $('#bTlFull').onclick=()=>{S.set.tlFull=!S.set.tlFull;save();syncTlMode()};syncTlMode();
   $('#bZo').onclick=()=>zoomView(1.6);$('#bZi').onclick=()=>zoomView(0.625);$('#bZfit').onclick=()=>fitView(false);
   $('#bTiles').onclick=e=>{const m=$('#tilesMenu'),b=e.currentTarget;if(m.classList.contains('show')){m.classList.remove('show');b.setAttribute('aria-expanded','false');return}buildTilesMenu();const r=b.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(window.innerWidth-280,r.left-120))+'px';m.classList.add('show');b.setAttribute('aria-expanded','true');const f=$('button,input',m);if(f)f.focus();e.stopPropagation()};
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tilesMenu')&&!e.target.closest('#bTiles')){$('#tilesMenu').classList.remove('show');$('#bTiles').setAttribute('aria-expanded','false')}});

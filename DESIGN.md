@@ -58,6 +58,21 @@ Fewer choices at each step (Hick's law) [INT-28].
 
 The timeline is the centre of the product.
 
+- **Two views: simple first, details on demand** (owner feedback 2026-12-22: the bottom area looked too busy for first-time
+  and older users). The simple view is the default. "Show details" / "Hide details", near the volume, changes the
+  view, and the app keeps the choice. A change of the view never changes the playhead, the zoom, the pins or the clip range.
+  - **Simple:** one 36 px bar for all cameras together, with the type written on it ("Driving", "Parked", "Event", "No
+    recording", "Cannot read"), so no colour key is necessary. Event marks and pins are above the bar, the times are
+    below it, and the playhead carries the time. A new drive shows its date. Canvas text is 14 px. Controls: back 10,
+    Play, forward 10, previous event, Events, next event, Pin, speed, zoom, Show all, volume. They are 40 px high, with
+    16 px text, and the actions have words. The Events button shows the event mark, so it explains the marks.
+  - **Details:** the overview strip, the speed and G-force lanes, one row for each camera, the colour key, and all
+    controls (clip and frame steps, audio camera, Skip gaps, zoom presets). The rules below for lanes, rows and the
+    overview strip are for this view.
+  - A new control goes into the details view, unless a first-time user needs it to find, see or save a moment. All
+    keys work in both views.
+  - At 1280 px and wider, the playback bar is one row in both views.
+
 - **One meaning for each gesture** [BI-1]. A horizontal drag on the timeline always scrubs. Zoom is a separate
   control (buttons, Ctrl + wheel, pinch).
 - **Direct feedback** [INT-10, INT-12]. The frame and the time under the cursor update within 0.1 s while
@@ -247,7 +262,7 @@ The timeline is the centre of the product.
   AI default, so DashLens's identity comes from the footage, the timeline and the evidence workflow, not from the
   palette.
 - **Control heights:** 24, 32 and 40 px only. 24 px for timeline, lane, tile and chip controls (12 px text). 32 px
-  for all other controls (14 px text). 40 px only for the start-screen primary action. Square buttons are as wide
+  for all other controls (14 px text). 40 px only for the start-screen primary action and the simple playback bar. Square buttons are as wide
   as they are tall. One height in each button group.
 - **Spacing:** 2, 4, 6, 8, 12, 16, 20, 24, 32 and 48 px only. Gaps use 2, 4, 6, 8, 12, 16 or 24. Space inside a
   group is smaller than space between groups. Use `gap` on the parent, not margins on the children. Borders sit
